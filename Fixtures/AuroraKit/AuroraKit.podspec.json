@@ -1,0 +1,29 @@
+{
+  "name": "AuroraKit",
+  "version": "1.0.0",
+  "summary": "Synthetic sample pod used to exercise pod2swiftpm.",
+  "homepage": "https://example.invalid/aurorakit",
+  "license": { "type": "MIT" },
+  "authors": { "Synthetic Author": "author@example.invalid" },
+  "source": { "git": "https://example.invalid/aurorakit.git", "tag": "1.0.0" },
+  "platforms": { "ios": "15.0" },
+  "swift_version": "5.0",
+  "source_files": "AuroraKit/Classes/Base/**/*.swift",
+  "default_subspecs": ["UI"],
+  "subspecs": [
+    {
+      "name": "Core",
+      "source_files": "AuroraKit/Classes/Core/*.swift",
+      "resources": ["AuroraKit/Assets/*.txt"]
+    },
+    {
+      "name": "UI",
+      "source_files": "AuroraKit/Classes/UI/*.swift",
+      "dependencies": { "AuroraKit/Core": [] }
+    },
+    {
+      "name": "Extras",
+      "source_files": "AuroraKit/Classes/Extras/*.swift"
+    }
+  ]
+}

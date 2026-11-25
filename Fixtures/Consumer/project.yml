@@ -1,0 +1,33 @@
+name: ConsumerDemo
+options:
+  bundleIdPrefix: example.invalid.pod2swiftpm
+packages:
+  AuroraKit:
+    path: Staged/AuroraKit
+targets:
+  AppA:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources: [AppA]
+    dependencies:
+      - package: AuroraKit
+        product: AuroraKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        PRODUCT_BUNDLE_IDENTIFIER: example.invalid.pod2swiftpm.appa
+  AppB:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources: [AppB]
+    dependencies:
+      - package: AuroraKit
+        product: AuroraKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        PRODUCT_BUNDLE_IDENTIFIER: example.invalid.pod2swiftpm.appb

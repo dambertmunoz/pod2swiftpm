@@ -1,0 +1,7 @@
+{
+  "name": "TinyKit",
+  "version": "0.2.0",
+  "summary": "Second synthetic spec: no subspecs, no resources.",
+  "platforms": { "ios": "16.0" },
+  "source_files": ["Lib/Greeter.swift"]
+}
