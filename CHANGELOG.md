@@ -4,6 +4,44 @@
 
 First public version.
 
+### Migrates whole projects
+
+- `pod2swiftpm migrate` reads `Podfile.lock` and `Pods/` after `pod install` and plans every
+  pod in dependency order with the subspecs CocoaPods activated. With `--out` it writes one
+  package per pod, wired with `.package(path:)`, plus an umbrella package to add in Xcode, a
+  `MIGRATION.md` checklist and a `migration.json` report. Writing is all or nothing.
+- Podspecs are found without Ruby: `Pods/Local Podspecs/` for `:path` and `:git` pods, and the
+  spec repos (trunk sharded like CocoaPods, private repos, matched against SPEC CHECKSUMS). A
+  Ruby-only podspec is reported with the exact `pod ipc spec` export command.
+- Popular pods with official Swift packages (Firebase, the Google libraries, Alamofire,
+  Kingfisher, SnapKit, SDWebImage, Lottie, RxSwift, RevenueCat, Realm, Stripe and more) are
+  referenced instead of converted, and their own dependencies are skipped. `--map` adds your
+  own; `--no-known-packages` turns the list off.
+- Packages follow the app: platforms narrowed to those it builds, deployment targets raised to
+  its own (from `Pods/Pods.xcodeproj`), never older than their dependencies; mapped packages
+  pinned to the version CocoaPods resolved.
+- `--pod` migrates one pod and what it needs; `--allow-partial` stages what converts while
+  blocked pods stay on CocoaPods (and the pods that need them are reported as waiting).
+- Agent-friendly: `--json`, `nextSteps` grouped by cause, exit codes, [AGENTS.md](AGENTS.md) and a
+  ready-made skill in `skills/migrate-cocoapods`.
+- `Fixtures/Migrations`: three recorded projects, replayed by the tests and `Scripts/verify.sh`,
+  which compiles case 01 (Swift and Objective-C packages that depend on each other).
+
+### Real-world podspec shapes (found migrating real apps)
+
+- `*.[hm]` character classes in file patterns.
+- `HEADER_SEARCH_PATHS` under `$(PODS_TARGET_SRCROOT)` (quoted, `$(inherited)`, `/**`).
+- `GCC_PREPROCESSOR_DEFINITIONS` with Objective-C string literals (`NAME=\@\"1.0\"`).
+- Settings the app or SwiftPM decide are dropped whatever their qualifiers
+  (`EXCLUDED_ARCHS[sdk=iphonesimulator*]`, `LD_RUNPATH_SEARCH_PATHS`, Swift runtime library
+  paths, `CLANG_CXX_LIBRARY = libc++`...), and conditions for platforms the package does not
+  target are ignored.
+- `header_dir: "./"`; a Swift pod's umbrella header is dropped; `requires_arc: false` only
+  blocks when Objective-C is compiled; identical resources from two bundles are staged once; a
+  privacy-only bundle no longer warns; a pod made only of dependencies gets a re-exporting
+  wrapper.
+- `--max-files` on every command.
+
 ### Converts
 
 - Swift, Objective-C, C and C++ pods. Objective-C/C pods become a C-family target with public

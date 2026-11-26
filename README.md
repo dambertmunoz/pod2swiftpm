@@ -1,31 +1,144 @@
 # pod2swiftpm
 
-A small, dependency-free Swift CLI and library for turning a reviewed **local JSON podspec**
-into a candidate Swift package. It does not modify Xcode projects or run CocoaPods.
+Move an iOS or macOS app from **CocoaPods to Swift Package Manager**. A small,
+dependency-free Swift CLI that reads what `pod install` already produced (`Podfile.lock` and
+`Pods/`) and writes Swift packages, without running Ruby, fetching anything or touching your
+Xcode project.
 
-- **`plan`**: Write a deterministic JSON graph, dependency closure, relative file list,
-  actionable diagnostics and per-consumer wiring notes. No writes.
-- **`generate`**: Stage a new `Package.swift` and copy only the selected sources, headers,
-  resources and xcframeworks. Refuse blockers, overwrites and an output inside the source tree.
+- **`migrate`**: The whole project at once. Every pod becomes a local Swift package, or a
+  reference to its official Swift package when its authors publish one (Firebase, Alamofire,
+  Kingfisher...). One umbrella package ties them together, so you add a single package in
+  Xcode. A checklist (`MIGRATION.md`) and a machine-readable report (`migration.json`) say
+  exactly what is left to do.
+- **`plan`** / **`generate`**: One podspec at a time, for a pod you maintain.
 
-Unlike a project migration tool such as [PkgLift](https://github.com/Alexsvensson99/PkgLift),
-the focus here is generating and testing a local package that did not already have a valid
-manifest. PkgLift also offers podspec analysis and local inspection; this prototype does
-not replace its registry, project edits or verification.
+It is built to be driven by people and by AI agents alike: deterministic output, `--json`
+everywhere, every problem with a code and a fix, and an [agent guide](AGENTS.md).
 
 ## Install
 
 Swift 5.9+ and macOS 12+. The tool has no dependencies.
 
 ```sh
+git clone https://github.com/dambertmunoz/pod2swiftpm.git && cd pod2swiftpm
 swift build -c release
 cp .build/release/pod2swiftpm /usr/local/bin/    # or run it in place
 pod2swiftpm --version
 ```
 
-## Try it
+## Migrate a whole project
 
-Xcode and XcodeGen are needed only to build the iOS demo.
+Run it in the folder with your `Podfile` (after `pod install`):
+
+```sh
+cd ios
+pod2swiftpm migrate                          # dry run: what happens to each pod, nothing written
+pod2swiftpm migrate --out SwiftPackages      # write the packages
+```
+
+The dry run prints one line per pod and numbered next steps:
+
+```text
+  CONVERT  Courier 0.9.0   Pods/Courier -> Courier/
+  CONVERT  LocalKit 0.3.0  LocalPods/LocalKit -> LocalKit/
+  MAP      Alamofire 5.9.1 official package https://github.com/Alamofire/Alamofire.git (Alamofire)
+  SKIP     GoogleUtilities 8.1.0  only needed by Firebase, which maps to a Swift package
+  BLOCKED  LegacyAds 3.2.1 E_VENDORED_BINARY LegacyAds.vendored_libraries: attribute 'vendored_libraries' is not supported
+
+Result: partial. 2 convert, 1 map, 1 skip, 1 blocked.
+```
+
+`--out SwiftPackages` then creates:
+
+```text
+SwiftPackages/
+  AppDependencies/     the one package you add in Xcode; depends on everything below
+  Courier/             one package per converted pod, wired to each other with .package(path:)
+  LocalKit/
+  MIGRATION.md         your checklist: what to link, what to remove from the Podfile, what to review
+  migration.json       the same report for scripts and agents
+```
+
+Then, as `MIGRATION.md` lists: in Xcode use **File > Add Package Dependencies > Add Local**
+and pick `SwiftPackages/AppDependencies`. Link the `AppDependencies` product to the targets
+that used CocoaPods, and remove the migrated pods from the Podfile, or run `pod deintegrate`
+when none are left. Then build. Existing `import` lines keep working.
+
+What happens to each pod:
+
+| Action | When | Result |
+| --- | --- | --- |
+| `convert` | The pod's files are on disk (trunk, private spec repo, `:git` or `:path`) and every attribute maps | A local package with the same module name, copied from `Pods/` or the `:path` folder |
+| `map` | The pod is in the built-in list of official packages, or in your `--map` file | `.package(url:)` at the version in Podfile.lock; its own dependencies come with it |
+| `skip` | Only a mapped pod needs it (or `--pod` left it out) | Nothing; the mapped package brings it |
+| `blocked` | Something SwiftPM cannot express, or a pod it needs is blocked | It stays on CocoaPods; the report gives the code and the fix |
+
+`migrate` options:
+
+| Option | Meaning |
+| --- | --- |
+| `--project <dir>` | Folder with `Podfile.lock` (default: the current folder) |
+| `--out <new-dir>` | Write the packages there; without it nothing is written |
+| `--map <file>` | Pods that already ship a Swift package (same format as `--dependency-map` below) |
+| `--pod <Name>` | Migrate only this pod and what it needs (repeatable), for step-by-step migrations |
+| `--allow-partial` | Write the pods that convert even when others are blocked |
+| `--podspec-dir <dir>` | Folder with `<Pod>.podspec.json` files to use first, e.g. exported Ruby podspecs |
+| `--spec-repos <dir>` | Spec repo folders to search (default `~/.cocoapods/repos`) |
+| `--no-known-packages` | Convert popular pods too instead of using their official packages |
+| `--umbrella <Name>` | Name of the umbrella package (default `AppDependencies`) |
+| `--max-files <n>` | Cap on files per pod (default 1000) |
+| `--json` | Print the machine-readable report instead of the summary |
+
+How it reads the project, with no Ruby and no network:
+
+- **Pods:** Podfile.lock gives every pod, its version, the subspecs CocoaPods activated,
+  dependencies and sources. A pod is planned with exactly the subspecs CocoaPods installed.
+- **Podspecs:** found as JSON in `Pods/Local Podspecs/` (`:path`, `:git`) or in the spec
+  repos. Trunk is sharded the way CocoaPods does it, and a private repo's checksum is matched
+  against SPEC CHECKSUMS. A repo that has only a Ruby `.podspec` is reported with the exact
+  `pod ipc spec` command to export it once.
+- **Platforms:** packages target the app's platforms and deployment targets (read from
+  `Pods/Pods.xcodeproj`). A pod that also supports macOS or tvOS is narrowed to what the app
+  builds, so other platforms' files and settings stop mattering. A package is never older
+  than the packages it depends on.
+- **Versions:** mapped packages are pinned with `from:` the version CocoaPods resolved, the
+  same everywhere, so two pods that spell the requirement differently never conflict.
+
+**Known packages.** These pods are mapped to their authors' official Swift packages (product
+names checked against each repository's `Package.swift`) when they come from a spec repo:
+Firebase (`Firebase/<Subspec>` and the `Firebase*` pods), GoogleUtilities, GoogleSignIn,
+GTMSessionFetcher, GTMAppAuth, AppAuth, PromisesObjC, GoogleDataTransport, AppCheckCore,
+RecaptchaInterop, GoogleAppMeasurement, GoogleMaps, GooglePlaces, Google-Mobile-Ads-SDK,
+Alamofire, Kingfisher, SnapKit, SDWebImage, lottie-ios, Moya, RxSwift/RxCocoa/RxRelay,
+Swinject, SwiftyJSON, KeychainAccess, CryptoSwift, Nuke, IQKeyboardManagerSwift, DGCharts,
+RevenueCat, Sentry, Mixpanel-swift, Realm/RealmSwift, SwiftProtobuf, Stripe, MBProgressHUD,
+ReachabilitySwift and SwiftMessages. A `--map` entry always wins.
+
+Flutter and React Native apps are detected and named. Their frameworks manage their own pods
+(Flutter has its own Swift Package Manager support), so use `--pod` there to migrate only your
+own native pods. See the [migration gallery](Fixtures/Migrations/README.md) for recorded runs.
+
+## Use it from an AI agent
+
+The tool is non-interactive and deterministic, so an agent can run it in a loop:
+
+1. `pod2swiftpm migrate --json` and read `status`, `pods[].action`, `pods[].diagnostics` and
+   `nextSteps`.
+2. Fix what it can: add `--map` entries for pods with an official package
+   (`pods[].swiftPMCandidate` names the repository to check), export Ruby podspecs,
+   or narrow with `--pod`. Re-run until `status` is `ok` (or `partial` is acceptable).
+3. `pod2swiftpm migrate --out SwiftPackages`, then follow `nextSteps` (the Xcode steps
+   need a human or an Xcode-capable agent).
+
+Exit codes: `0` ok, `1` blocked (nothing written), `2` usage, `3` input or output error. The
+report's `schema` is `pod2swiftpm.migration/1`. [AGENTS.md](AGENTS.md) is the full guide.
+[skills/migrate-cocoapods](skills/migrate-cocoapods/SKILL.md) is a ready-made skill for Claude
+Code and other agents that read `SKILL.md` files.
+
+## One pod at a time: `plan` and `generate`
+
+For a pod you maintain, or to look closely at one pod. Xcode and XcodeGen are needed only to
+build the iOS demo.
 
 ```sh
 swift run pod2swiftpm plan \
@@ -118,7 +231,10 @@ entry or the root pod's. `package` overrides the identity derived from the url o
 | `swift_version(s)` | `swiftLanguageVersions: [.v5, .version("6")]` |
 | `ios: {...}`, `osx: {...}` blocks | `.when(platforms:)` on links, defines, dependencies and binaries; applied directly when the pod has one platform |
 | `subspecs` (three levels), `default_subspecs`, same-pod `dependencies` | Which specs are selected; ancestors' dependencies and settings are inherited, as in CocoaPods |
-| `static_framework`, `testspecs`, `appspecs`, `preserve_paths`, build settings the consumer decides | Warning only; not carried over |
+| `HEADER_SEARCH_PATHS = "$(PODS_TARGET_SRCROOT)/..."` | `.headerSearchPath(...)` relative to the copied files |
+| `GCC_PREPROCESSOR_DEFINITIONS = NAME=\@\"1.0\"` | `.define("NAME", to: "@\"1.0\"")`, an Objective-C string |
+| A pod made only of dependencies | A small Swift target that re-exports them |
+| `static_framework`, `testspecs`, `appspecs`, `preserve_paths`, build settings the consumer decides (`LD_RUNPATH_SEARCH_PATHS`, `EXCLUDED_ARCHS[sdk=...]`, `CLANG_CXX_LIBRARY = libc++`, ...) | Warning only; not carried over |
 | Anything else | Blocker with a remediation (see below) |
 
 See the [conversion gallery](Fixtures/Conversions/README.md) for 34 recorded podspec ->
@@ -127,12 +243,19 @@ See the [conversion gallery](Fixtures/Conversions/README.md) for 34 recorded pod
 ## Supported subset and what still blocks
 
 File patterns follow CocoaPods' matching: `*` inside a segment (`*.swift`, `*Tests.swift`),
-`**/` for any depth, non-nested braces (`*.{h,m,swift}`), case-insensitive names, and a
-trailing `**` that behaves like `*`. A plain directory in `source_files` (`Sources/Kit` or
-`Sources/Kit/`) selects only its own top-level source files, as CocoaPods does; a warning says
-so. Files in `source_files` without a source extension (a README, an image) are skipped like
-Xcode skips them, and a `.metal` shader or `.xcdatamodeld` becomes a processed resource.
-Problems inside a subspec only block when that subspec is selected.
+`**/` for any depth, non-nested braces (`*.{h,m,swift}`), simple character classes (`*.[hm]`),
+case-insensitive names, and a trailing `**` that behaves like `*`. A plain directory in
+`source_files` (`Sources/Kit` or `Sources/Kit/`) selects only its own top-level source files,
+as CocoaPods does; a warning says so. Files in `source_files` without a source extension (a
+README, an image) are skipped like Xcode skips them, and a `.metal` shader or `.xcdatamodeld`
+becomes a processed resource. Problems inside a subspec only block when that subspec is
+selected.
+
+Shapes found in real pods are handled too: `header_dir: "./"` puts headers at the include root;
+a Swift pod's umbrella header is dropped (SwiftPM exposes the Swift module to Objective-C);
+`requires_arc: false` only blocks when the pod compiles Objective-C (nanopb and leveldb are
+C); identical files shipped by two resource bundles (one `PrivacyInfo.xcprivacy` per subspec)
+are staged once, and a bundle holding only the privacy manifest needs no code change.
 
 **Equal dependency closures do not prove equal source files.** In a CocoaPods 1.16.2
 fixture, root and explicit-child consumers each resolved to Core and UI, but only the root
@@ -144,10 +267,11 @@ Still refused, each with a remediation: Objective-C that imports the generated
 `<Module>-Swift.h` (the module cannot be split), per-platform files (SwiftPM compiles one set
 of files everywhere), `vendored_libraries` and plain `.framework` bundles (wrap them in an
 `.xcframework`), `script_phases` and `prepare_command` (never executed), custom module maps
-and prefix headers, `requires_arc: false`, build settings that reference variables or have no
-SwiftPM equivalent (`HEADER_SEARCH_PATHS`, `-Xfrontend`, custom configurations),
-`user_target_xcconfig`, subspecs nested more than three levels, unmapped dependencies on other
-pods, `Info.plist` resources and resource name collisions. `.copy` keeps CocoaPods' flat
+and prefix headers, Objective-C compiled without ARC, build settings that reference variables
+or have no SwiftPM equivalent (header search paths outside the pod, `-Xfrontend`, custom
+configurations), `user_target_xcconfig` (with `migrate` it becomes a note listing the settings
+to add to the app target), subspecs nested more than three levels, unmapped dependencies on
+other pods, `Info.plist` resources and resource name collisions. `.copy` keeps CocoaPods' flat
 bundle layout for files; the tool does not rewrite legacy bundle lookups (the demo uses
 `Bundle.module` on SwiftPM and `Bundle.main` on CocoaPods).
 
@@ -165,16 +289,20 @@ the only symlinks kept are relative links inside an `.xcframework` that resolve 
 which are recreated, never followed. The tool limits selected files, xcframework files,
 inspected paths and bytes; it copies files by streaming, refuses to overwrite, checks file
 metadata around every copy, and rechecks the podspec before finalizing. A dependency map can
-only name `https://`, `ssh://` or `git@` URLs and relative paths, and nothing is fetched. These checks are not a sandbox for attacker-
-controlled or concurrently modified filesystems. No general Ruby or CocoaPods equivalence,
-Xcode auto-apply, Flutter, Capacitor or XcodeProj integration is claimed.
+only name `https://`, `ssh://` or `git@` URLs and relative paths, and nothing is fetched.
+`migrate` only reads `Podfile.lock`, `Pods/` and the spec repos. It writes into one new folder
+that must not sit inside any pod's files, and removes that folder again if anything fails.
+These checks are not a sandbox for attacker-controlled or concurrently modified filesystems.
+No general Ruby or CocoaPods equivalence, Xcode auto-apply, Flutter, Capacitor or XcodeProj
+integration is claimed.
 
 ## Reproduce the fixture checks
 
 ```sh
 Scripts/verify.sh                     # unit tests, real CLI, manifest checks, resource smoke test,
-                                      # a replay of every conversion in Fixtures/Conversions, and a
-                                      # compile of the Objective-C conversions
+                                      # a replay of every conversion in Fixtures/Conversions and
+                                      # every migration in Fixtures/Migrations, and a compile of the
+                                      # Objective-C conversions and of migration 01
 Scripts/verify.sh --ios               # also builds AppA and AppB via local SwiftPM
 Scripts/verify.sh --compare-cocoapods # also builds the separate legacy fixture
 ```
@@ -187,11 +315,14 @@ not arbitrary projects, devices or App Store builds.
 ## Contributing
 
 Issues and pull requests are welcome, especially podspec shapes that convert wrongly or are
-refused for no good reason. Please add a case to `Fixtures/Conversions/` (a `pod/` folder with
-a synthetic podspec and files, plus `args.txt` if needed), record it with
-`POD2SWIFTPM_RECORD=1 swift test --filter ConversionFixtureTests`, review the recorded
+refused for no good reason, and popular pods that ship an official Swift package and belong in
+the known list (`Sources/Pod2SwiftPMKit/KnownPackages.swift`; check the product names against
+the package's `Package.swift`). Please add a case to `Fixtures/Conversions/` (a `pod/` folder
+with a synthetic podspec and files, plus `args.txt` if needed) or `Fixtures/Migrations/` (a
+whole project), record it with `POD2SWIFTPM_RECORD=1 swift test`, review the recorded
 `expected/` files, and run `Scripts/verify.sh`. Keep fixtures synthetic: no code copied from
-real pods. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+real pods. [AGENTS.md](AGENTS.md) has the conventions; [CHANGELOG.md](CHANGELOG.md) what
+changed.
 
 ## Author
 
