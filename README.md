@@ -68,6 +68,38 @@ An entry may give `from`, `exact`, `upToNextMinor`, `range` (`["1.2.0", "2.0.0"]
 `>= 1.2, < 2.0` -> `"1.2.0"..<"2.0.0"`. A subspec dependency (`Firebase/Analytics`) uses its own
 entry or the root pod's. `package` overrides the identity derived from the url or path.
 
+## Use it on your own pod
+
+1. Check out the pod's source at the version you want, from a copy you trust:
+   `git clone --depth 1 --branch 2.4.0 https://github.com/you/MyPod.git`.
+2. Get a JSON podspec. If the repository ships `MyPod.podspec.json`, use it. For a Ruby
+   `MyPod.podspec`, read it first, then export it with CocoaPods:
+   `pod ipc spec MyPod/MyPod.podspec > MyPod.podspec.json`. That command runs the Ruby, so only
+   use it on a podspec you trust.
+3. Plan, then read the diagnostics:
+
+   ```sh
+   pod2swiftpm plan --podspec MyPod.podspec.json --source-root MyPod > plan.json
+   jq '.diagnostics[] | select(.severity == "blocker")' plan.json
+   ```
+
+   Exit code `1` means something blocks, and each blocker carries a `remediation`. The usual
+   fixes are choosing subspecs (`--subspec Core`), mapping the pods it depends on
+   (`--dependency-map map.json`) or editing your copy of the podspec.
+4. Stage the package into a new folder outside the checkout (its parent must exist):
+
+   ```sh
+   mkdir -p Packages
+   pod2swiftpm generate --podspec MyPod.podspec.json --source-root MyPod --out Packages/MyPod
+   ```
+
+5. Review `Packages/MyPod/Package.swift` and the copied files, then check the manifest with
+   `swift package --package-path Packages/MyPod dump-package` and build it (`swift build` for
+   code that also compiles on macOS, or Xcode for iOS-only code).
+6. In Xcode, add it with **File > Add Package Dependencies > Add Local**, link the product to
+   the targets the plan lists, and remove `pod 'MyPod'` from the Podfile. The tool never edits
+   the Podfile or the project, so this step is always yours.
+
 ## How podspec attributes map
 
 | Podspec | Generated package |
