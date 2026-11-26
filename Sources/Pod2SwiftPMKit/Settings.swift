@@ -18,11 +18,25 @@ enum BuildSettings {
     ]
     static let ignorablePrefixes = ["CLANG_WARN_", "GCC_WARN_", "CLANG_ANALYZER_"]
 
-    static let sdkPlatforms: [(prefix: String, platform: String)] = [
+    /// SDK families per platform. SwiftPM conditions name platforms, not SDKs, so an [sdk=...]
+    /// qualifier converts only when it covers every SDK of its platform (device and simulator).
+    static let sdkFamilies: [(sdk: String, platform: String)] = [
         ("iphoneos", "ios"), ("iphonesimulator", "ios"), ("macosx", "osx"), ("appletvos", "tvos"),
         ("appletvsimulator", "tvos"), ("watchos", "watchos"), ("watchsimulator", "watchos"),
         ("xros", "visionos"), ("xrsimulator", "visionos"),
     ]
+
+    enum SDKMatch: Equatable { case platform(String), partial, unknown }
+
+    static func platform(forSDK pattern: String) -> SDKMatch {
+        guard pattern.hasSuffix("*") else { return .unknown }   // a versioned SDK name cannot be a condition
+        let prefix = String(pattern.dropLast()).lowercased()
+        let matched = sdkFamilies.filter { $0.sdk.hasPrefix(prefix) }
+        let platforms = Set(matched.map { $0.platform })
+        guard platforms.count == 1, let p = platforms.first else { return .unknown }
+        let all = sdkFamilies.filter { $0.platform == p }
+        return matched.count == all.count ? .platform(p) : .partial
+    }
 
     static let cxxStandards: [String: String] = [
         "c++98": "cxx98", "gnu++98": "gnucxx98", "c++0x": "cxx11", "gnu++0x": "gnucxx11",
@@ -72,9 +86,8 @@ enum BuildSettings {
                 default: return nil   // custom configurations have no SwiftPM condition
                 }
             case "sdk":
-                let sdk = kv[1].hasSuffix("*") ? String(kv[1].dropLast()) : kv[1]
-                guard let match = sdkPlatforms.first(where: { sdk.hasPrefix($0.prefix) }) else { return nil }
-                platform = match.platform
+                guard case .platform(let p) = BuildSettings.platform(forSDK: kv[1]) else { return nil }
+                platform = p
             default:
                 return nil
             }
@@ -85,13 +98,14 @@ enum BuildSettings {
     static func xcconfig(_ dict: [String: Any], subject: String, scope: Scope, node: inout SpecNode,
                          pod: ParsedPod, sink: DiagnosticSink) {
         for rawKey in dict.keys.sorted() {
-            let s = "\(subject).\(rawKey)"
+            let s = "\(subject).\(PathRules.printableToken(rawKey))"
             guard let value = dict[rawKey] as? String else {
                 sink.blocker("E_SPEC_INVALID", s, "build setting values must be strings")
                 continue
             }
             guard let (key, configuration, sdkPlatform) = splitKey(rawKey) else {
-                sink.blocker("E_CUSTOM_XCCONFIG", s, "only [config=Debug|Release] and [sdk=...] qualifiers can be expressed in SwiftPM")
+                sink.blocker("E_CUSTOM_XCCONFIG", s,
+                             "only [config=Debug|Release] and [sdk=...*] covering a whole platform (device and simulator) can be expressed in SwiftPM")
                 continue
             }
             // Combine the platform block (if any) with an [sdk=...] qualifier.
@@ -135,7 +149,7 @@ enum BuildSettings {
                         let (n, val) = splitDefine(String(t.dropFirst(2)))
                         if !define(n, val, swift: swift) { refuse(s, t, sink) }
                     } else if !swift && (t == "-w" || t.hasPrefix("-W")) {
-                        sink.warning("W_XCCONFIG_IGNORED", s, "warning flag '\(t)' is not carried over")
+                        sink.warning("W_XCCONFIG_IGNORED", s, "warning flag '\(PathRules.printableToken(t))' is not carried over")
                     } else {
                         refuse(s, t, sink)
                     }
@@ -156,17 +170,17 @@ enum BuildSettings {
                         if t == "-weak_framework" {
                             sink.warning("W_WEAK_FRAMEWORK_LINKED", s, "SwiftPM cannot weak-link; \(tokens[i + 1]) will be linked normally")
                         }
-                        node.frameworks.append(LinkItem(name: tokens[i + 1], platform: platform))
+                        node.frameworks.append(LinkItem(name: tokens[i + 1], platform: platform, configuration: configuration))
                         i += 2
                         continue
                     }
                     if t == "-l", i + 1 < tokens.count, PathRules.isPodName(tokens[i + 1]) {
-                        node.libraries.append(LinkItem(name: tokens[i + 1], platform: platform))
+                        node.libraries.append(LinkItem(name: tokens[i + 1], platform: platform, configuration: configuration))
                         i += 2
                         continue
                     }
                     if t.hasPrefix("-l") && t.count > 2 && PathRules.isPodName(String(t.dropFirst(2))) {
-                        node.libraries.append(LinkItem(name: String(t.dropFirst(2)), platform: platform))
+                        node.libraries.append(LinkItem(name: String(t.dropFirst(2)), platform: platform, configuration: configuration))
                     } else if t == "-ObjC" || t == "-all_load" {
                         sink.warning("W_XCCONFIG_IGNORED", s, "'\(t)' is not needed: SwiftPM links package code as object files")
                     } else {
@@ -225,7 +239,7 @@ enum BuildSettings {
             } else if t == "-fobjc-arc" || t == "-fmodules" {
                 // Already SwiftPM's behaviour.
             } else if t == "-w" || t.hasPrefix("-W") {
-                sink.warning("W_COMPILER_FLAG_IGNORED", subject, "warning flag '\(t)' is not carried over")
+                sink.warning("W_COMPILER_FLAG_IGNORED", subject, "warning flag '\(PathRules.printableToken(t))' is not carried over")
             } else if t == "-fno-objc-arc" {
                 sink.blocker("E_SPEC_UNSUPPORTED_ATTRIBUTE", subject, "SwiftPM compiles every Objective-C file with ARC; '-fno-objc-arc' cannot be expressed")
             } else {

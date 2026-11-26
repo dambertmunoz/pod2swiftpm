@@ -90,13 +90,6 @@
   "swiftPackage" : {
     "dependencies" : [
       {
-        "package" : "LocalKit",
-        "path" : "../LocalKit",
-        "pods" : [
-          "LocalKit"
-        ]
-      },
-      {
         "package" : "charts-swift",
         "pods" : [
           "Charts/Core"
@@ -106,6 +99,13 @@
           "value" : "2.1.3"
         },
         "url" : "https://example.invalid/charts-swift.git"
+      },
+      {
+        "package" : "LocalKit",
+        "path" : "../LocalKit",
+        "pods" : [
+          "LocalKit"
+        ]
       },
       {
         "package" : "netlayer",

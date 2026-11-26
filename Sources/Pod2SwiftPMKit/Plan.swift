@@ -182,8 +182,11 @@ struct Closure: Equatable {
 }
 
 enum Selector {
+    /// "UI" -> "Pod/UI"; full names stay. A bare pod name means the root, unless the pod has a
+    /// subspec with its own name (CocoaPods always reads subspec names relative to the pod).
     static func fullName(_ s: String, pod: ParsedPod) -> String {
-        (s == pod.name || s.hasPrefix(pod.name + "/")) ? s : pod.name + "/" + s
+        if s == pod.name { return pod.nodes[pod.name + "/" + pod.name] != nil ? pod.name + "/" + pod.name : s }
+        return s.hasPrefix(pod.name + "/") ? s : pod.name + "/" + s
     }
 
     /// CocoaPods' rules: requesting a spec also requests its dependencies (its own and its

@@ -134,15 +134,17 @@ enum DependencyMap {
     /// "5" -> "5.0.0", "5.1" -> "5.1.0", "5.1.2-beta.1" kept. Nil when it is not a version.
     static func normalizedVersion(_ raw: String) -> String? {
         let s = raw.trimmingCharacters(in: .whitespaces)
-        let pieces = s.split(separator: "-", maxSplits: 1).map(String.init)
+        let pieces = s.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         guard let core = pieces.first else { return nil }
         let nums = core.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
-        guard (1...3).contains(nums.count), nums.allSatisfy({ !$0.isEmpty && $0.count <= 6 && Int($0) != nil }) else { return nil }
+        guard (1...3).contains(nums.count),
+              nums.allSatisfy({ !$0.isEmpty && $0.count <= 6 && $0.unicodeScalars.allSatisfy { $0.value >= 48 && $0.value <= 57 } }) else { return nil }
         var parts = nums
         while parts.count < 3 { parts.append("0") }
         var out = parts.joined(separator: ".")
         if pieces.count == 2 {
-            guard PathRules.isSafeToken(pieces[1], max: 40), !pieces[1].contains("+") else { return nil }
+            guard pieces[1].count <= 40, !pieces[1].isEmpty,
+                  pieces[1].unicodeScalars.allSatisfy({ PathRules.isAlnum($0.value) || $0 == "." || $0 == "-" }) else { return nil }
             out += "-" + pieces[1]
         }
         return out
@@ -179,6 +181,6 @@ enum DependencyMap {
                 return .success(.init(kind: "range", value: lo, upper: hi))
             }
         }
-        return .failure(Failure(reason: "requirement \(reqs.joined(separator: ", ")) has no direct SwiftPM rule; set from/exact/range in the map entry"))
+        return .failure(Failure(reason: "requirement \(reqs.map(PathRules.printableToken).joined(separator: ", ")) has no direct SwiftPM rule; set from/exact/range in the map entry"))
     }
 }

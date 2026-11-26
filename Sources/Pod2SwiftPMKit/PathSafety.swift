@@ -79,25 +79,54 @@ enum PathRules {
         return !s.isEmpty && s.count <= 1024 && parts.count <= 64 && parts.allSatisfy { isRelaxedName(String($0)) }
     }
 
-    /// Lexically resolves a symlink target written relative to `linkRel` (both relative to
-    /// the same root) and returns the resolved path, or nil when it escapes `boundary`.
-    static func resolveLink(_ target: String, from linkRel: String, within boundary: String) -> String? {
-        guard !target.isEmpty, !target.hasPrefix("/") else { return nil }
+    /// Resolves a symlink target written relative to `linkRel` the way the filesystem would,
+    /// expanding the other links of the same bundle (`links`: link path -> target) as it goes,
+    /// and returns the real path, or nil as soon as any step leaves `boundary`. Comparing
+    /// names case-insensitively keeps a case-insensitive output disk from aliasing a link.
+    static func resolveLink(_ target: String, from linkRel: String, within boundary: String,
+                            links: [String: String] = [:], depth: Int = 0) -> String? {
+        guard depth < 16, !target.isEmpty, !target.hasPrefix("/") else { return nil }
+        let boundaryParts = boundary.split(separator: "/").map(String.init)
+        let folded = Dictionary(links.map { ($0.key.lowercased(), ($0.key, $0.value)) }, uniquingKeysWith: { a, _ in a })
+        func inside(_ parts: [String]) -> Bool {
+            parts.count >= boundaryParts.count && zip(parts, boundaryParts).allSatisfy { $0.lowercased() == $1.lowercased() }
+        }
         var parts = linkRel.split(separator: "/").map(String.init)
         parts.removeLast()
+        guard inside(parts) else { return nil }
         for t in target.split(separator: "/", omittingEmptySubsequences: false).map(String.init) {
             switch t {
-            case "", ".": continue
+            case "", ".":
+                continue
             case "..":
                 guard !parts.isEmpty else { return nil }
                 parts.removeLast()
             default:
                 guard isRelaxedName(t) else { return nil }
                 parts.append(t)
+                let here = parts.joined(separator: "/")
+                if let (linkPath, linkTarget) = folded[here.lowercased()] {
+                    guard let real = resolveLink(linkTarget, from: linkPath, within: boundary,
+                                                 links: links, depth: depth + 1) else { return nil }
+                    parts = real.split(separator: "/").map(String.init)
+                }
             }
+            guard inside(parts) else { return nil }
         }
-        let resolved = parts.joined(separator: "/")
-        return resolved == boundary || resolved.hasPrefix(boundary + "/") ? resolved : nil
+        return parts.joined(separator: "/")
+    }
+
+    /// Entries staged below a symlink (compared case-insensitively) would be written through it.
+    static func entriesBelowLinks(_ paths: [String], links: [String]) -> [String] {
+        let foldedLinks = links.map { $0.lowercased() }
+        return paths.filter { p in foldedLinks.contains { p.lowercased().hasPrefix($0 + "/") } }.sorted()
+    }
+
+    /// A value from the podspec or a map, safe to quote in a diagnostic: printable ASCII
+    /// without quotes or backslashes, at most 64 characters.
+    static func printableToken(_ s: String) -> String {
+        s.count <= 64 && !s.isEmpty && s.unicodeScalars.allSatisfy { $0.value >= 0x20 && $0.value < 0x7f && $0 != "\"" && $0 != "\\" && $0 != "`" }
+            ? s : "<unsupported-value>"
     }
 
     /// CocoaPods' `c99ext_identifier` (cocoapods-core specification.rb):
@@ -337,7 +366,28 @@ final class SourceTree {
     /// relaxed names; hidden entries are skipped. Symlinks are refused unless `keepLinks`,
     /// in which case relative links that stay inside `dir` are returned to be recreated
     /// (xcframeworks contain such links); a link is never followed.
-    func listTree(_ dir: String, keepLinks: Bool, depth: Int = 0) -> TreeListing {
+    func listTree(_ dir: String, keepLinks: Bool) -> TreeListing {
+        var out = walkTree(dir, keepLinks: keepLinks, depth: 0)
+        guard !out.symlinks.isEmpty else { return out }
+        // Validate links only once every link of the bundle is known: a link may only resolve
+        // through the bundle's own links, and never leave it at any step.
+        let links = Dictionary(out.symlinks.map { ($0.rel, $0.target) }, uniquingKeysWith: { a, _ in a })
+        var kept: [(rel: String, target: String)] = []
+        for l in out.symlinks {
+            if PathRules.resolveLink(l.target, from: l.rel, within: dir, links: links) != nil {
+                kept.append(l)
+            } else {
+                out.issues.append(.init(code: "E_SYMLINK", reason: "'\(PathRules.printable(l.rel))' points outside its .xcframework"))
+            }
+        }
+        out.symlinks = kept
+        for below in PathRules.entriesBelowLinks(out.files.map { $0.rel } + kept.map { $0.rel }, links: kept.map { $0.rel }) {
+            out.issues.append(.init(code: "E_SYMLINK", reason: "'\(PathRules.printable(below))' would be written through a symlink"))
+        }
+        return out
+    }
+
+    private func walkTree(_ dir: String, keepLinks: Bool, depth: Int) -> TreeListing {
         var out = TreeListing()
         guard depth < 32 else {
             out.issues.append(.init(code: "E_PATH_UNSAFE", reason: "'\(PathRules.printable(dir))' is nested too deeply"))
@@ -356,13 +406,12 @@ final class SourceTree {
             case .typeRegular:
                 out.files.append(FileEntry(rel: rel, size: a.size, mtime: a.mtime))
             case .typeDirectory:
-                let sub = listTree(rel, keepLinks: keepLinks, depth: depth + 1)
+                let sub = walkTree(rel, keepLinks: keepLinks, depth: depth + 1)
                 out.files += sub.files
                 out.symlinks += sub.symlinks
                 out.issues += sub.issues
             case .typeSymbolicLink:
-                guard keepLinks, let target = try? fm.destinationOfSymbolicLink(atPath: path(rel)),
-                      PathRules.resolveLink(target, from: rel, within: rootOfListing(rel, depth: depth)) != nil else {
+                guard keepLinks, let target = try? fm.destinationOfSymbolicLink(atPath: path(rel)), !target.hasPrefix("/") else {
                     out.issues.append(symlinkIssue(rel))
                     continue
                 }
@@ -374,12 +423,6 @@ final class SourceTree {
         return out
     }
 
-    /// The directory a listing started from, given an entry `depth` levels below it.
-    private func rootOfListing(_ rel: String, depth: Int) -> String {
-        var parts = rel.split(separator: "/").map(String.init)
-        parts.removeLast(depth + 1)
-        return parts.joined(separator: "/")
-    }
 
     /// Resolves every brace alternative of one pattern and merges the results.
     func expand(_ alternatives: [[PathRules.Segment]]) -> ExpandOutcome {

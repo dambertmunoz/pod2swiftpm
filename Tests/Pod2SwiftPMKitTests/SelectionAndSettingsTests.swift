@@ -60,7 +60,8 @@ final class SelectionAndSettingsTests: XCTestCase {
         let merged = try Planner.plan(options)
         XCTAssertEqual(merged.status, "ok", "\(merged.diagnostics)")
         XCTAssertEqual(merged.sources, ["Core/Core.swift", "Extras/Extras.swift", "Root.swift"])
-        XCTAssertEqual(merged.consumers.map { $0.extraSubspecs }, [["Kit/Extras"], ["Kit/Core"]])
+        // Widget only inherits from the root, yet the merged package compiles the root's own files.
+        XCTAssertEqual(merged.consumers.map { $0.extraSubspecs }, [["Kit/Extras"], ["Kit", "Kit/Core"]])
         XCTAssertTrue(merged.consumers.allSatisfy { $0.matchesStagedPackage })
     }
 
@@ -128,7 +129,10 @@ final class SelectionAndSettingsTests: XCTestCase {
     func testXcconfigKeyQualifiers() {
         XCTAssertEqual(BuildSettings.splitKey("OTHER_SWIFT_FLAGS")?.key, "OTHER_SWIFT_FLAGS")
         XCTAssertEqual(BuildSettings.splitKey("A[config=Debug]")?.configuration, "debug")
-        XCTAssertEqual(BuildSettings.splitKey("A[sdk=iphonesimulator*]")?.platform, "ios")
+        XCTAssertEqual(BuildSettings.splitKey("A[sdk=iphone*]")?.platform, "ios", "covers device and simulator")
+        XCTAssertNil(BuildSettings.splitKey("A[sdk=iphonesimulator*]"), "simulator-only has no SwiftPM condition")
+        XCTAssertNil(BuildSettings.splitKey("A[sdk=iphoneos*]"), "device-only has no SwiftPM condition")
+        XCTAssertNil(BuildSettings.splitKey("A[sdk=iphoneos17.0]"), "a versioned SDK is not a platform")
         XCTAssertEqual(BuildSettings.splitKey("A[sdk=macosx*][config=Release]")?.platform, "osx")
         XCTAssertNil(BuildSettings.splitKey("A[config=Staging]"), "custom configurations have no SwiftPM condition")
         XCTAssertNil(BuildSettings.splitKey("A[arch=arm64]"))
@@ -138,7 +142,7 @@ final class SelectionAndSettingsTests: XCTestCase {
     func testXcconfigValues() {
         let (pod, diags) = parseSpec(rootSpec(["platforms": ["ios": "15.0", "osx": "12.0"], "pod_target_xcconfig": [
             "OTHER_SWIFT_FLAGS": "$(inherited) -DFAST -D SAFE",
-            "SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos*]": "TOUCH",
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphone*]": "TOUCH",
             "GCC_PREPROCESSOR_DEFINITIONS[config=Debug]": "LEVEL=2 TRACE",
             "OTHER_LDFLAGS": "-framework Network -weak_framework Combine -l sqlite3 -lz -ObjC",
             "OTHER_CFLAGS": "-Wno-deprecated -DCFLAG",

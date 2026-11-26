@@ -11,8 +11,8 @@ let package = Package(
         .library(name: "Signal", targets: ["Signal"]),
     ],
     dependencies: [
-        .package(path: "../LocalKit"),
         .package(url: "https://example.invalid/charts-swift.git", .upToNextMinor(from: "2.1.3")),
+        .package(path: "../LocalKit"),
         .package(url: "https://example.invalid/netlayer.git", from: "5.0.0"),
     ],
     targets: [

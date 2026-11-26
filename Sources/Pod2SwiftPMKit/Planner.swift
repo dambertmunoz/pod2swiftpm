@@ -139,6 +139,10 @@ public enum Planner {
                 sink.blocker("E_UNKNOWN_SUBSPEC", subject, "invalid request; use a local subspec name")
             }
             let names = valid.isEmpty && requested.isEmpty ? [pod.name] : valid.map { Selector.fullName($0, pod: pod) }
+            if valid.contains(pod.name) && pod.nodes[pod.name + "/" + pod.name] != nil {
+                sink.warning("W_AMBIGUOUS_SUBSPEC_NAME", subject,
+                             "'\(pod.name)' names the subspec '\(pod.name)/\(pod.name)'; use [] to select the root")
+            }
             for n in names where pod.nodes[n] == nil {
                 sink.blocker("E_UNKNOWN_SUBSPEC", n, "requested subspec '\(n)' does not exist")
             }
@@ -189,7 +193,10 @@ public enum Planner {
                 }
             }
             for (r, c) in zip(requests, closures) {
-                let extra = selectionUsable ? final.members.subtracting(c.members).sorted() : []
+                // What the consumer gets beyond its own selection: specs, and specs whose own
+                // files the merged package compiles although this consumer only inherits from them.
+                let compiledForOthers = final.activated.subtracting(c.activated).filter { pod.nodes[$0]?.hasOwnContent == true }
+                let extra = selectionUsable ? final.members.subtracting(c.members).union(compiledForOthers).sorted() : []
                 if !extra.isEmpty {
                     sink.warning("W_CONSUMER_SUPERSET", r.target, "also receives \(extra.joined(separator: ", ")) from the merged package")
                 }
@@ -273,16 +280,17 @@ struct PackageBuilder {
 
     func settingPlatforms(_ p: String?) -> [String]? { p.map { [$0] } }
 
-    /// Merges per-platform duplicates: an unconditional item wins over conditional ones.
+    /// Merges duplicates: an unconditional item wins over conditional ones of the same name.
     func links(_ items: [LinkItem], kind: String) -> [Plan.Setting] {
-        let unconditional = Set(items.filter { $0.platform == nil }.map { $0.name })
+        let unconditional = Set(items.filter { $0.platform == nil && $0.configuration == nil }.map { $0.name })
         var seen = Set<String>()
         var out: [Plan.Setting] = []
-        for item in items.sorted(by: { ($0.name, $0.platform ?? "") < ($1.name, $1.platform ?? "") }) {
-            if item.platform != nil && unconditional.contains(item.name) { continue }
-            let key = item.name + "|" + (item.platform ?? "")
+        for item in items.sorted(by: { ($0.name, $0.platform ?? "", $0.configuration ?? "") < ($1.name, $1.platform ?? "", $1.configuration ?? "") }) {
+            if (item.platform != nil || item.configuration != nil) && unconditional.contains(item.name) { continue }
+            let key = item.name + "|" + (item.platform ?? "") + "|" + (item.configuration ?? "")
             guard seen.insert(key).inserted else { continue }
-            out.append(.init(kind: kind, name: item.name, value: nil, platforms: settingPlatforms(item.platform), configuration: nil))
+            out.append(.init(kind: kind, name: item.name, value: nil, platforms: settingPlatforms(item.platform),
+                             configuration: item.configuration))
         }
         return out
     }
@@ -320,7 +328,7 @@ struct PackageBuilder {
                         requirement = rule
                         if !dep.requirements.isEmpty {
                             sink.warning("W_DEPENDENCY_RULE_FROM_MAP", subject,
-                                         "podspec asks for \(dep.requirements.joined(separator: ", ")); the map's \(rule.kind) \(rule.value) is used")
+                                         "podspec asks for \(dep.requirements.map(PathRules.printableToken).joined(separator: ", ")); the map's \(rule.kind) \(rule.value) is used")
                         }
                     } else {
                         switch DependencyMap.translate(dep.requirements) {
@@ -347,6 +355,11 @@ struct PackageBuilder {
             }
         }
         productDeps = dedupeDependencies(productDeps)
+        let identities = Dictionary(grouping: packages.values) { $0.package.lowercased() }
+        for (identity, group) in identities.sorted(by: { $0.key < $1.key }) where group.count > 1 {
+            sink.blocker("E_DEPENDENCY_CONFLICT", identity,
+                         "\(group.count) different packages share the identity '\(identity)'; set 'package' in the map or use one url")
+        }
 
         if !c.headers.isEmpty && !hasClang {
             sink.blocker("E_NO_SOURCES", "source_files",
@@ -552,6 +565,9 @@ struct PackageBuilder {
         for rel in built.resources(of: resourceItems) where compiled.contains(rel) {
             sink.blocker("E_SPEC_INVALID", rel, "file is selected as both source and resource")
         }
+        for below in PathRules.entriesBelowLinks(layout.map { $0.to }, links: layout.filter { $0.kind == "symlink" }.map { $0.to }) {
+            sink.blocker("E_SYMLINK", below, "would be written through a symlink of an .xcframework")
+        }
         var destinations: [String: String] = [:]
         for e in layout {
             let key = e.to.lowercased()
@@ -605,7 +621,7 @@ struct PackageBuilder {
                               defaultLocalization: chooseDefaultLocalization(c.localizations),
                               swiftLanguageVersions: (hasSwift || needsWrapper) ? swiftVersions : [],
                               cLanguageStandard: hasClang ? cStandard : nil, cxxLanguageStandard: hasClang && c.hasCxx ? cxxStandard : nil,
-                              dependencies: packages.values.sorted { $0.package < $1.package },
+                              dependencies: packages.values.sorted { ($0.package.lowercased(), $0.url ?? $0.path ?? "") < ($1.package.lowercased(), $1.url ?? $1.path ?? "") },
                               targets: targets)
         return built
     }

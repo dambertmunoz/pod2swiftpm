@@ -4,6 +4,7 @@ import Foundation
 struct LinkItem: Hashable {
     var name: String
     var platform: String?
+    var configuration: String? = nil   // "debug" or "release" ([config=...] on OTHER_LDFLAGS)
 }
 
 /// A compilation condition (Swift) or preprocessor definition (C family).
@@ -168,7 +169,7 @@ enum SpecParser {
         }
         for pk in p.keys.sorted() {
             guard let canonical = PlatformMap.canonical(pk) else {
-                sink.blocker("E_PLATFORM_UNSUPPORTED", "platforms.\(pk)", "platform '\(pk)' has no SwiftPM mapping")
+                sink.blocker("E_PLATFORM_UNSUPPORTED", "platforms.\(PathRules.printableToken(pk))", "platform '\(PathRules.printableToken(pk))' has no SwiftPM mapping")
                 continue
             }
             guard let s = p[pk] as? String, PathRules.isDeploymentVersion(s) else {
@@ -221,7 +222,7 @@ enum SpecParser {
         case "module_map", "prefix_header_file", "prefix_header_contents": code = "E_OBJC_HEADERS"
         default: code = "E_SPEC_UNSUPPORTED_ATTRIBUTE"
         }
-        sink.blocker(code, subject, "attribute '\(key)' is not supported")
+        sink.blocker(code, subject, "attribute '\(PathRules.printableToken(key))' is not supported")
     }
 
     static func parseNode(_ d: [String: Any], full: String, parent: String?, depth: Int,
@@ -234,7 +235,7 @@ enum SpecParser {
 
         for key in d.keys.sorted() {
             guard let v = d[key] else { continue }
-            let subject = "\(full).\(key)"
+            let subject = "\(full).\(PathRules.printableToken(key))"
             if key == "name" || key == "version" || metadataKeys.contains(key) { continue }
             switch key {
             case "module_name" where isRoot:
@@ -275,7 +276,8 @@ enum SpecParser {
                     node.defaultSubspecs = []
                     continue
                 }
-                let names = l.map { ($0 == pod.name || $0.hasPrefix(pod.name + "/")) ? $0 : full + "/" + $0 }
+                // Default subspec names are relative to this spec; a full "Pod/..." path is kept.
+                let names = l.map { $0.hasPrefix(pod.name + "/") ? $0 : full + "/" + $0 }
                 guard names.allSatisfy({ PathRules.isSpecName($0) }) else {
                     sink.blocker("E_UNKNOWN_SUBSPEC", subject, "invalid default subspec name")
                     continue
@@ -335,7 +337,7 @@ enum SpecParser {
         var override: [String: String] = [:]
         for pk in p.keys.sorted() {
             guard let canonical = PlatformMap.canonical(pk) else {
-                sink.blocker("E_PLATFORM_UNSUPPORTED", "\(subject).\(pk)", "platform '\(pk)' has no SwiftPM mapping")
+                sink.blocker("E_PLATFORM_UNSUPPORTED", "\(subject).\(PathRules.printableToken(pk))", "platform '\(PathRules.printableToken(pk))' has no SwiftPM mapping")
                 continue
             }
             guard let s = p[pk] as? String, PathRules.isDeploymentVersion(s) else {
@@ -479,7 +481,7 @@ enum SpecParser {
                 if let mode = BuildSettings.swiftLanguageMode(s) {
                     node.swiftVersions.append(mode)
                 } else {
-                    sink.warning("W_SWIFT_VERSION_DROPPED", subject, "Swift \(s) has no SwiftPM language mode and is dropped")
+                    sink.warning("W_SWIFT_VERSION_DROPPED", subject, "Swift \(PathRules.printableToken(s)) has no SwiftPM language mode and is dropped")
                 }
             }
         case "static_framework":
