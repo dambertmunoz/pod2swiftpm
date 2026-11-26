@@ -161,4 +161,10 @@ a synthetic podspec and files, plus `args.txt` if needed), record it with
 `expected/` files, and run `Scripts/verify.sh`. Keep fixtures synthetic: no code copied from
 real pods. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
+## Author
+
+Created and maintained by **Dambert Muñoz**, on
+[LinkedIn](https://www.linkedin.com/in/dambert-m-4b772397). Feedback and podspecs that
+convert badly are very welcome.
+
 MIT; see [LICENSE](LICENSE).
