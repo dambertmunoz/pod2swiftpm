@@ -1,13 +1,15 @@
 import Foundation
 
 public enum CLI {
+    public static let version = "0.1.0"
+
     public static let helpText = """
-    pod2swiftpm - dry-run plan / staged Package.swift for a Swift-only JSON podspec
+    pod2swiftpm \(version) - dry-run plan / staged Package.swift for a Swift-only JSON podspec
 
     USAGE
       pod2swiftpm plan     --podspec <spec.json> --source-root <dir> [--consumers <file.json>] [--subspec <Name>]...
       pod2swiftpm generate --podspec <spec.json> --source-root <dir> [--consumers <file.json>] [--subspec <Name>]... --out <new-dir>
-      pod2swiftpm help
+      pod2swiftpm help | version
 
     OPTIONS
       --podspec       JSON podspec (e.g. reviewed `pod ipc spec` output). Ruby is never evaluated.
@@ -33,6 +35,7 @@ public enum CLI {
     public static func run(arguments: [String], out: (String) -> Void, err: (String) -> Void) -> Int32 {
         guard let cmd = arguments.first else { err(helpText); return 2 }
         if ["help", "--help", "-h"].contains(cmd) { out(helpText); return 0 }
+        if ["version", "--version"].contains(cmd) { out("pod2swiftpm \(version)\n"); return 0 }
         guard cmd == "plan" || cmd == "generate" else {
             err("unknown command '\(cmd)'\n\(helpText)")
             return 2

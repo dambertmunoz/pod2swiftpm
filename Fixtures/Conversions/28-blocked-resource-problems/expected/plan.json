@@ -1,0 +1,129 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_RESOURCE_COLLISION",
+      "message" : "copying resources would collide with 'Assets/logo.png' in the SwiftPM bundle",
+      "remediation" : "Use distinct resource basenames, or implement a reviewed custom bundle strategy.",
+      "severity" : "blocker",
+      "subject" : "Extras/logo.png"
+    },
+    {
+      "code" : "E_RESOURCE_COLLISION",
+      "message" : "copying resources would collide with 'Assets/logo.png' in the SwiftPM bundle",
+      "remediation" : "Use distinct resource basenames, or implement a reviewed custom bundle strategy.",
+      "severity" : "blocker",
+      "subject" : "Theme/logo.png"
+    },
+    {
+      "code" : "E_RESOURCE_DIRECTORY",
+      "message" : "'Media.xcassets' is a directory",
+      "remediation" : "Resource directories (including .xcassets) are not modelled. List individual files, e.g. \"Assets/*.txt\".",
+      "severity" : "blocker",
+      "subject" : "Canvas.resources"
+    },
+    {
+      "code" : "E_RESOURCE_TYPE",
+      "message" : "'Info.plist' is not a supported inert resource file",
+      "remediation" : "List only simple inert files, or migrate build-processed resources manually.",
+      "severity" : "blocker",
+      "subject" : "Canvas.resources"
+    },
+    {
+      "code" : "E_RESOURCE_TYPE",
+      "message" : "'Main.storyboard' is not a supported inert resource file",
+      "remediation" : "List only simple inert files, or migrate build-processed resources manually.",
+      "severity" : "blocker",
+      "subject" : "Canvas.resources"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_RESOURCE_BUNDLE_MERGED",
+      "message" : "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens 'CanvasExtras.bundle' must change",
+      "remediation" : "SwiftPM gives a target one resource bundle. Replace lookups of the named .bundle with Bundle.module (#if SWIFT_PACKAGE) after review.",
+      "severity" : "warning",
+      "subject" : "Canvas.resource_bundles.CanvasExtras"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Canvas",
+      "resourceBundlePatterns" : {
+        "CanvasExtras" : [
+          "Extras/logo.png"
+        ]
+      },
+      "resourcePatterns" : [
+        "Assets/*.png",
+        "Info.plist",
+        "Main.storyboard",
+        "Media.xcassets",
+        "Theme/*.png"
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Canvas",
+    "name" : "Canvas",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Canvas.podspec.json",
+  "resources" : [
+    "Assets/logo.png",
+    "Extras/logo.png",
+    "Theme/logo.png"
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Canvas"
+  ],
+  "sources" : [
+    "Sources/Canvas.swift"
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Canvas",
+    "product" : "Canvas",
+    "target" : "Canvas",
+    "targetPath" : "Sources/Canvas"
+  }
+}

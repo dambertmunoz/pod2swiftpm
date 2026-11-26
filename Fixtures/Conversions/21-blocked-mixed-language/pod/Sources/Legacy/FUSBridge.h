@@ -1,0 +1,2 @@
+@interface FUSBridge : NSObject
+@end

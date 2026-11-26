@@ -1,0 +1,105 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Ember",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Ember.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Ember/Extras",
+      "parent" : "Ember",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Extras/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Ember",
+    "name" : "Ember",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "0.4.0"
+  },
+  "podspecFile" : "Ember.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Ember"
+  ],
+  "sources" : [
+    "Sources/Ember.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Ember",
+    "product" : "Ember",
+    "target" : "Ember",
+    "targetPath" : "Sources/Ember"
+  }
+}

@@ -29,7 +29,8 @@ public struct Plan: Codable, Equatable {
         public var name: String
         public var version: String
         public var module: String
-        public var iosDeployment: String?
+        /// Podspec platform key ("ios", "osx", "tvos", "watchos", "visionos") -> deployment target.
+        public var platforms: [String: String]
     }
     public struct GraphNode: Codable, Equatable {
         public var name: String
@@ -37,7 +38,11 @@ public struct Plan: Codable, Equatable {
         public var dependencies: [String]
         public var selected: Bool
         public var sourcePatterns: [String]
+        public var excludePatterns: [String]
         public var resourcePatterns: [String]
+        public var resourceBundlePatterns: [String: [String]]
+        public var frameworks: [String]
+        public var libraries: [String]
     }
     public struct Consumer: Codable, Equatable {
         public var target: String
@@ -48,10 +53,14 @@ public struct Plan: Codable, Equatable {
         public var projectChanges: [String]
     }
     public struct PackageInfo: Codable, Equatable {
+        /// The pod name; SwiftPM package names may contain "-" or ".".
         public var name: String
+        /// Product and target use the module name, which consumers `import`.
         public var product: String
         public var target: String
         public var targetPath: String
+        public var linkedFrameworks: [String]
+        public var linkedLibraries: [String]
     }
     public struct LimitInfo: Codable, Equatable {
         public var maxFiles: Int
@@ -127,7 +136,7 @@ public enum Planner {
         let specName = PathRules.isSafeToken(basename) ? basename : "podspec.json"
         func reviewPatterns(_ patterns: [String]) -> [String] {
             patterns.map { pattern in
-                if case .success = PathRules.parse(pattern, allowGlob: true) { return pattern }
+                if case .success = PathRules.compile(pattern) { return pattern }
                 return "<unsupported-pattern>"
             }.sorted()
         }
@@ -140,13 +149,21 @@ public enum Planner {
             var graph: [Plan.GraphNode] = []
             var pkg: Plan.PackageInfo?
             if let p = pod {
-                info = .init(name: p.name, version: p.version, module: p.name, iosDeployment: p.ios)
+                info = .init(name: p.name, version: p.version, module: p.module, platforms: p.platforms)
                 graph = p.nodes.values.sorted { $0.name < $1.name }.map {
                     .init(name: $0.name, parent: $0.parent, dependencies: $0.dependencies.sorted(),
                           selected: selected.contains($0.name),
-                          sourcePatterns: reviewPatterns($0.sourceFiles), resourcePatterns: reviewPatterns($0.resources))
+                          sourcePatterns: reviewPatterns($0.sourceFiles),
+                          excludePatterns: reviewPatterns($0.excludeFiles),
+                          resourcePatterns: reviewPatterns($0.resources),
+                          resourceBundlePatterns: $0.resourceBundles.mapValues(reviewPatterns),
+                          frameworks: $0.frameworks.sorted(), libraries: $0.libraries.sorted())
                 }
-                pkg = .init(name: p.name, product: p.name, target: p.name, targetPath: "Sources/\(p.name)")
+                // Inherited attributes: the root's and every selected subspec's links apply.
+                let selectedNodes = selected.compactMap { p.nodes[$0] }
+                pkg = .init(name: p.name, product: p.module, target: p.module, targetPath: "Sources/\(p.module)",
+                            linkedFrameworks: Set(selectedNodes.flatMap { $0.frameworks }).sorted(),
+                            linkedLibraries: Set(selectedNodes.flatMap { $0.libraries }).sorted())
             }
             let plan = Plan(
                 schema: "pod2swiftpm.plan/1", mode: "dry-run",
@@ -203,8 +220,7 @@ public enum Planner {
             }
             let requestedNames = valid.map(full)
             let selectsRoot = requestedNames.isEmpty || requestedNames.contains(pod.name)
-            if !selectsRoot, let root = pod.nodes[pod.name],
-               !root.sourceFiles.isEmpty || !root.resources.isEmpty || !root.dependencies.isEmpty {
+            if !selectsRoot, let root = pod.nodes[pod.name], root.hasOwnContent {
                 sink.blocker("E_EXPLICIT_ROOT_CONTENT", subject,
                              "explicit-only subspec selection does not establish parity with root-declared sources, resources or dependencies")
             }
@@ -262,10 +278,10 @@ public enum Planner {
                     requestedSubspecs: r.subspecs.filter { PathRules.isSpecName($0) }.map(full).sorted(),
                     effectiveSubspecs: e,
                     matchesStagedPackage: !sink.hasBlockers && !selected.isEmpty && e == selected,
-                    product: pod.name,
+                    product: pod.module,
                     projectChanges: [
                         "add a local Swift package reference to the staged '\(pod.name)' directory (not performed)",
-                        "link package product '\(pod.name)' to target '\(r.target)' (not performed)",
+                        "link package product '\(pod.module)' to target '\(r.target)' (not performed)",
                         "remove pod '\(pod.name)' from the Podfile entry for '\(r.target)' by hand (not performed)",
                     ]))
             }
@@ -275,41 +291,96 @@ public enum Planner {
         var resMap: [String: FileEntry] = [:]
         if !selected.isEmpty && !sink.items.contains(where: { $0.code == "E_EXPLICIT_ROOT_CONTENT" }) {
             let tree = SourceTree(root: root)
-            func collect(_ patterns: [String], subject: String, isSource: Bool, into map: inout [String: FileEntry]) {
+
+            /// exclude_files of one spec, applied to that spec's own patterns (as in CocoaPods).
+            struct Exclusion {
+                var files = Set<String>()
+                var directories: [String] = []
+                func contains(_ rel: String) -> Bool {
+                    let key = rel.lowercased()
+                    return files.contains(key) || directories.contains { key.hasPrefix($0 + "/") }
+                }
+            }
+            func exclusion(_ patterns: [String], subject: String) -> Exclusion {
+                var ex = Exclusion()
                 for p in patterns {
-                    switch PathRules.parse(p, allowGlob: true) {
+                    switch PathRules.compile(p) {
                     case .failure(let pr):
                         sink.blocker(pr.code, subject, pr.reason)
-                    case .success(let segs):
-                        let out = tree.expand(segs, pattern: p)
-                        for i in out.issues { sink.blocker(i.code, subject, "'\(p)': \(i.reason)") }
-                        for dh in out.directoryHits {
-                            sink.blocker(isSource ? "E_SOURCE_DIRECTORY" : "E_RESOURCE_DIRECTORY", subject,
-                                         "'\(dh)' is a directory")
+                    case .success(let alternatives):
+                        let out = tree.expand(alternatives)
+                        ex.files.formUnion(out.files.map { $0.rel.lowercased() })
+                        // CocoaPods excludes a whole directory only when the pattern names it plainly.
+                        if PathRules.isPlainPattern(p) {
+                            ex.directories += out.directoryHits.map { $0.lowercased() }
                         }
-                        for f in out.files {
+                    }
+                }
+                return ex
+            }
+
+            let allowedResources: Set<String> = [
+                "txt", "json", "csv", "md", "xml", "plist", "yaml", "yml", "html", "css", "js",
+                "png", "jpg", "jpeg", "gif", "pdf", "svg", "webp", "heic",
+                "ttf", "otf", "woff", "woff2",
+                "mp3", "wav", "caf", "aif", "aiff", "m4a", "mp4", "mov",
+                "der", "cer", "xcprivacy",
+            ]
+            func collect(_ patterns: [String], subject: String, isSource: Bool, excluded: Exclusion,
+                         into map: inout [String: FileEntry]) {
+                for p in patterns {
+                    switch PathRules.compile(p) {
+                    case .failure(let pr):
+                        sink.blocker(pr.code, subject, pr.reason)
+                    case .success(let alternatives):
+                        let out = tree.expand(alternatives)
+                        let plain = PathRules.isPlainPattern(p)
+                        for i in out.issues { sink.blocker(i.code, subject, "'\(p)': \(i.reason)") }
+                        var matched = out.files
+                        for dh in out.directoryHits {
+                            if !isSource {
+                                sink.blocker("E_RESOURCE_DIRECTORY", subject, "'\(PathRules.printable(dh))' is a directory")
+                            } else if plain {
+                                sink.warning("W_SOURCE_DIRECTORY_EXPANDED", subject,
+                                             "'\(dh)' selects only its own top-level source files, as in CocoaPods; list subdirectories separately")
+                                let top = tree.topLevelSourceFiles(
+                                    of: dh, extensions: PathRules.foreignSourceExtensions.union(["swift"]))
+                                for i in top.issues { sink.blocker(i.code, subject, "'\(p)': \(i.reason)") }
+                                if top.files.isEmpty && top.issues.isEmpty {
+                                    sink.blocker("E_PATH_MISSING", subject, "directory '\(dh)' has no top-level source files")
+                                }
+                                matched += top.files
+                            }
+                            // A directory reached through a wildcard never matches source_files in CocoaPods.
+                        }
+                        // Directory hits already produced their own diagnostic above.
+                        let reportedDirectory = !out.directoryHits.isEmpty && (!isSource || plain)
+                        if matched.isEmpty && !reportedDirectory && out.issues.isEmpty {
+                            if plain, let first = out.missing.first {
+                                sink.blocker(first.code, subject, "'\(p)': \(first.reason)")
+                            } else {
+                                sink.blocker("E_PATH_MISSING", subject, "'\(p)': matched no files")
+                            }
+                        }
+                        for f in matched where !excluded.contains(f.rel) {
                             guard case .success = PathRules.parse(f.rel, allowGlob: false) else {
                                 sink.blocker("E_PATH_UNSAFE", subject, "a glob matched a name outside the safe literal path grammar")
                                 continue
                             }
+                            let ext = URL(fileURLWithPath: f.rel).pathExtension.lowercased()
                             if isSource {
-                                let ext = URL(fileURLWithPath: f.rel).pathExtension.lowercased()
                                 if ext == "swift" {
                                     map[f.rel] = f
-                                } else if ["m", "mm", "c", "cc", "cpp", "cxx", "h", "hpp"].contains(ext) {
+                                } else if PathRules.foreignSourceExtensions.contains(ext) {
                                     sink.blocker("E_MIXED_LANGUAGE", subject, "'\(f.rel)' is not Swift")
                                 } else {
                                     sink.blocker("E_SOURCE_NOT_SWIFT", subject, "'\(f.rel)' is not a .swift file")
                                 }
+                            } else if allowedResources.contains(ext)
+                                        && URL(fileURLWithPath: f.rel).lastPathComponent.lowercased() != "info.plist" {
+                                map[f.rel] = f
                             } else {
-                                let path = URL(fileURLWithPath: f.rel)
-                                let ext = path.pathExtension.lowercased()
-                                let allowed = ["txt", "json", "csv", "md", "png", "jpg", "jpeg", "gif", "pdf", "svg", "xml", "plist"]
-                                if allowed.contains(ext) && path.lastPathComponent.lowercased() != "info.plist" {
-                                    map[f.rel] = f
-                                } else {
-                                    sink.blocker("E_RESOURCE_TYPE", subject, "'\(f.rel)' is not a supported inert resource file")
-                                }
+                                sink.blocker("E_RESOURCE_TYPE", subject, "'\(f.rel)' is not a supported inert resource file")
                             }
                         }
                     }
@@ -317,8 +388,15 @@ public enum Planner {
             }
             for name in selected {
                 guard let node = pod.nodes[name] else { continue }
-                collect(node.sourceFiles, subject: "\(name).source_files", isSource: true, into: &srcMap)
-                collect(node.resources, subject: "\(name).resources", isSource: false, into: &resMap)
+                let excluded = exclusion(node.excludeFiles, subject: "\(name).exclude_files")
+                collect(node.sourceFiles, subject: "\(name).source_files", isSource: true, excluded: excluded, into: &srcMap)
+                collect(node.resources, subject: "\(name).resources", isSource: false, excluded: excluded, into: &resMap)
+                for bundle in node.resourceBundles.keys.sorted() {
+                    let subject = "\(name).resource_bundles.\(bundle)"
+                    sink.warning("W_RESOURCE_BUNDLE_MERGED", subject,
+                                 "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens '\(bundle).bundle' must change")
+                    collect(node.resourceBundles[bundle] ?? [], subject: subject, isSource: false, excluded: excluded, into: &resMap)
+                }
             }
             if tree.capExceeded {
                 sink.blocker("E_FILE_CAP", "source_files", "directory traversal limit (\(SourceTree.maxVisited)) exceeded")
@@ -331,6 +409,13 @@ public enum Planner {
                 } else {
                     bundleNames[key] = rel
                 }
+            }
+            // On a case-insensitive disk these would be staged onto one file and fail mid-copy.
+            let byFolded = Dictionary(grouping: Array(srcMap.keys) + Array(resMap.keys)) { $0.lowercased() }
+            for group in byFolded.values where Set(group).count > 1 {
+                let names = Set(group).sorted()
+                sink.blocker("E_PATH_CASE_COLLISION", names[0],
+                             "\(names.map { "'\($0)'" }.joined(separator: " and ")) differ only in letter case")
             }
             for rel in srcMap.keys where resMap[rel] != nil {
                 sink.blocker("E_SPEC_INVALID", rel, "file is selected as both source and resource")

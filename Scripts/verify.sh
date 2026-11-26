@@ -15,7 +15,8 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/pod2swiftpm-check.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/Fixtures/Consumer"
 cp -R "$root/Package.swift" "$root/Sources" "$root/Tests" "$work"
-cp -R "$root/Fixtures/AuroraKit" "$root/Fixtures/TinyKit" "$root/Fixtures/consumers.aurora.json" "$work/Fixtures"
+cp -R "$root/Fixtures/AuroraKit" "$root/Fixtures/TinyKit" "$root/Fixtures/Conversions" \
+    "$root/Fixtures/consumers.aurora.json" "$work/Fixtures"
 cp -R "$root/Fixtures/Consumer/AppA" "$root/Fixtures/Consumer/AppB" "$root/Fixtures/Consumer/project.yml" "$work/Fixtures/Consumer"
 mkdir -p "$work/Fixtures/PackageSmokeTests"
 cp -R "$root/Fixtures/PackageSmokeTests/Package.swift" "$root/Fixtures/PackageSmokeTests/Tests" "$work/Fixtures/PackageSmokeTests"
@@ -49,6 +50,32 @@ test "$code" -eq 3
 swift package --package-path "$staged" dump-package > aurora-manifest.json
 swift package --package-path TinyKit dump-package > tiny-manifest.json
 swift test --package-path Fixtures/PackageSmokeTests
+
+# Replay every recorded conversion with the built binary: plan output and exit code must
+# match the golden files, and each generated manifest must evaluate in SwiftPM.
+mkdir "$work/conversions"
+for case_dir in "$work"/Fixtures/Conversions/*/; do
+    case_dir=${case_dir%/}
+    name=$(basename "$case_dir")
+    for spec_file in "$case_dir"/pod/*.podspec.json; do spec_name=$(basename "$spec_file"); done
+    extra=""
+    if [ -f "$case_dir/args.txt" ]; then extra=$(tr '\n' ' ' < "$case_dir/args.txt"); fi
+    code=0
+    # $extra is unquoted on purpose: args.txt holds CLI words without spaces.
+    (cd "$case_dir" && "$cli" plan --podspec "pod/$spec_name" --source-root pod $extra) \
+        > "$work/conversions/$name.plan.json" || code=$?
+    cmp "$work/conversions/$name.plan.json" "$case_dir/expected/plan.json"
+    if [ -f "$case_dir/expected/Package.swift" ]; then
+        test "$code" -eq 0
+        (cd "$case_dir" && "$cli" generate --podspec "pod/$spec_name" --source-root pod $extra \
+            --out "$work/conversions/$name") > /dev/null
+        cmp "$work/conversions/$name/Package.swift" "$case_dir/expected/Package.swift"
+        swift package --package-path "$work/conversions/$name" dump-package > /dev/null
+    else
+        test "$code" -eq 1
+    fi
+    printf 'conversion %s: ok\n' "$name"
+done
 
 if [ "$ios" -eq 1 ]; then
     command -v xcodegen >/dev/null

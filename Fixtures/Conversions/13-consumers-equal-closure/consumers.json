@@ -1,0 +1,14 @@
+{
+  "consumers": [
+    {
+      "target": "AppA",
+      "subspecs": []
+    },
+    {
+      "target": "AppB",
+      "subspecs": [
+        "Core"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "consumers" : [
+    {
+      "effectiveSubspecs" : [
+        "Lumen",
+        "Lumen/Core",
+        "Lumen/UI"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "Lumen",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Lumen' directory (not performed)",
+        "link package product 'Lumen' to target 'AppA' (not performed)",
+        "remove pod 'Lumen' from the Podfile entry for 'AppA' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+
+      ],
+      "target" : "AppA"
+    },
+    {
+      "effectiveSubspecs" : [
+        "Lumen",
+        "Lumen/Core",
+        "Lumen/UI"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "Lumen",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Lumen' directory (not performed)",
+        "link package product 'Lumen' to target 'AppB' (not performed)",
+        "remove pod 'Lumen' from the Podfile entry for 'AppB' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+
+      ],
+      "target" : "AppB"
+    }
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_SWIFT_VERSION_NOT_ENFORCED",
+      "message" : "swift version declaration is not enforced in the manifest",
+      "remediation" : "The manifest does not set swiftLanguageVersions; verify the language mode manually.",
+      "severity" : "warning",
+      "subject" : "Lumen.swift_versions"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Lumen",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Lumen/Base/**/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Lumen/Core",
+      "parent" : "Lumen",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+        "Lumen/Assets/*.json"
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Lumen/Core/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Lumen/Extras",
+      "parent" : "Lumen",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Lumen/Extras/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+        "Lumen/Core"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Lumen/UI",
+      "parent" : "Lumen",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Lumen/UI/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Lumen",
+    "name" : "Lumen",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "2.1.0"
+  },
+  "podspecFile" : "Lumen.podspec.json",
+  "resources" : [
+    "Lumen/Assets/palette.json"
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Lumen",
+    "Lumen/Core",
+    "Lumen/UI"
+  ],
+  "sources" : [
+    "Lumen/Base/Internal/Clock.swift",
+    "Lumen/Base/Lumen.swift",
+    "Lumen/Core/Store.swift",
+    "Lumen/UI/Banner.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Lumen",
+    "product" : "Lumen",
+    "target" : "Lumen",
+    "targetPath" : "Sources/Lumen"
+  }
+}

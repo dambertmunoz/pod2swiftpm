@@ -1,0 +1,160 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Beacon",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Beacon/Network",
+      "parent" : "Beacon",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Network/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+        "Beacon/Network"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Beacon/Storage",
+      "parent" : "Beacon",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Storage/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Beacon/UI",
+      "parent" : "Beacon",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/UI/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Beacon",
+    "name" : "Beacon",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Beacon.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Beacon",
+    "Beacon/Network",
+    "Beacon/Storage"
+  ],
+  "sources" : [
+    "Sources/Network/Network.swift",
+    "Sources/Storage/Storage.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Beacon",
+    "product" : "Beacon",
+    "target" : "Beacon",
+    "targetPath" : "Sources/Beacon"
+  }
+}

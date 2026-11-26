@@ -1,0 +1,57 @@
+{
+  "name": "Atlas",
+  "version": "5.0.1",
+  "summary": "Synthetic fixture for pod2swiftpm: 09-same-pod-version-pins.",
+  "homepage": "https://example.invalid/atlas",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "5.0.1"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "default_subspecs": "Maps",
+  "subspecs": [
+    {
+      "name": "Core",
+      "source_files": "Sources/Core/*.swift"
+    },
+    {
+      "name": "Geo",
+      "source_files": "Sources/Geo/*.swift",
+      "dependencies": {
+        "Atlas/Core": [
+          "5.0.1"
+        ]
+      }
+    },
+    {
+      "name": "Routing",
+      "source_files": "Sources/Routing/*.swift",
+      "dependencies": {
+        "Atlas/Geo": [
+          "= 5.0.1"
+        ],
+        "Atlas/Core": []
+      }
+    },
+    {
+      "name": "Maps",
+      "source_files": "Sources/Maps/*.swift",
+      "dependencies": {
+        "Atlas/Routing": [],
+        "Atlas/Geo": []
+      }
+    },
+    {
+      "name": "Labs",
+      "source_files": "Sources/Labs/*.swift"
+    }
+  ]
+}

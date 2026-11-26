@@ -1,0 +1,36 @@
+{
+  "name": "Relay",
+  "version": "4.2.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 05-directory-source-paths.",
+  "homepage": "https://example.invalid/relay",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "4.2.0"
+  },
+  "platforms": {
+    "ios": "13.0"
+  },
+  "default_subspecs": "Core",
+  "subspecs": [
+    {
+      "name": "Core",
+      "source_files": [
+        "Sources/Relay/",
+        "Sources/Relay/Plugins/"
+      ]
+    },
+    {
+      "name": "Combine",
+      "source_files": "Sources/RelayCombine/",
+      "dependencies": {
+        "Relay/Core": []
+      }
+    }
+  ]
+}

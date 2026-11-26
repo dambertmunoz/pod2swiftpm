@@ -1,0 +1,9 @@
+Package.swift
+Sources/Glyph/Resources/Fonts/GlyphSans.ttf
+Sources/Glyph/Resources/Fonts/GlyphSerif.otf
+Sources/Glyph/Resources/Images/star.png
+Sources/Glyph/Resources/Images/star@2x.png
+Sources/Glyph/Resources/Images/star@3x.png
+Sources/Glyph/Resources/PrivacyInfo.xcprivacy
+Sources/Glyph/Resources/Sounds/tap.caf
+Sources/Glyph/Sources/Glyph.swift

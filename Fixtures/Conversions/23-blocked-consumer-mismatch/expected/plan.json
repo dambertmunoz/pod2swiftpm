@@ -1,0 +1,191 @@
+{
+  "consumers" : [
+    {
+      "effectiveSubspecs" : [
+        "Prairie",
+        "Prairie/Core",
+        "Prairie/UI"
+      ],
+      "matchesStagedPackage" : false,
+      "product" : "Prairie",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Prairie' directory (not performed)",
+        "link package product 'Prairie' to target 'AppA' (not performed)",
+        "remove pod 'Prairie' from the Podfile entry for 'AppA' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Prairie/UI"
+      ],
+      "target" : "AppA"
+    },
+    {
+      "effectiveSubspecs" : [
+        "Prairie",
+        "Prairie/Extras"
+      ],
+      "matchesStagedPackage" : false,
+      "product" : "Prairie",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Prairie' directory (not performed)",
+        "link package product 'Prairie' to target 'AppB' (not performed)",
+        "remove pod 'Prairie' from the Podfile entry for 'AppB' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Prairie/Extras"
+      ],
+      "target" : "AppB"
+    }
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_SUBSPEC_MISMATCH",
+      "message" : "consumers resolve to different effective subspec sets: AppA=[Prairie,Prairie/Core,Prairie/UI]; AppB=[Prairie,Prairie/Extras]",
+      "remediation" : "CocoaPods builds one module per pod; make all consumers request the same effective subspec set, or stage separate packages.",
+      "severity" : "blocker",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/Core",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/Extras",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Extras/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+        "Prairie/Core"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/UI",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/UI/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Prairie",
+    "name" : "Prairie",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Prairie.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+
+  ],
+  "sources" : [
+
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Prairie",
+    "product" : "Prairie",
+    "target" : "Prairie",
+    "targetPath" : "Sources/Prairie"
+  }
+}

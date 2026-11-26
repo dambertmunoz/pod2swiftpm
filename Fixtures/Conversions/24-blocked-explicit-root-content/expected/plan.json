@@ -1,0 +1,113 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_EXPLICIT_ROOT_CONTENT",
+      "message" : "explicit-only subspec selection does not establish parity with root-declared sources, resources or dependencies",
+      "remediation" : "Use matching root/default selections for all consumers, or inspect CocoaPods’ actual source and resource lists and migrate these variants separately.",
+      "severity" : "blocker",
+      "subject" : "selection"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Meadow",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Root/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Meadow/Core",
+      "parent" : "Meadow",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Meadow",
+    "name" : "Meadow",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Meadow.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Meadow",
+    "Meadow/Core"
+  ],
+  "sources" : [
+
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Meadow",
+    "product" : "Meadow",
+    "target" : "Meadow",
+    "targetPath" : "Sources/Meadow"
+  }
+}

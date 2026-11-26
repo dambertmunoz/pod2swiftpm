@@ -1,0 +1,96 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_RESOURCE_BUNDLE_MERGED",
+      "message" : "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens 'Glyph_Privacy.bundle' must change",
+      "remediation" : "SwiftPM gives a target one resource bundle. Replace lookups of the named .bundle with Bundle.module (#if SWIFT_PACKAGE) after review.",
+      "severity" : "warning",
+      "subject" : "Glyph.resource_bundles.Glyph_Privacy"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Glyph",
+      "resourceBundlePatterns" : {
+        "Glyph_Privacy" : [
+          "Resources/PrivacyInfo.xcprivacy"
+        ]
+      },
+      "resourcePatterns" : [
+        "Resources/Fonts/*.{ttf,otf}",
+        "Resources/Images/*.png",
+        "Resources/Sounds/tap.caf"
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Glyph",
+    "name" : "Glyph",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.1.0"
+  },
+  "podspecFile" : "Glyph.podspec.json",
+  "resources" : [
+    "Resources/Fonts/GlyphSans.ttf",
+    "Resources/Fonts/GlyphSerif.otf",
+    "Resources/Images/star.png",
+    "Resources/Images/star@2x.png",
+    "Resources/Images/star@3x.png",
+    "Resources/PrivacyInfo.xcprivacy",
+    "Resources/Sounds/tap.caf"
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Glyph"
+  ],
+  "sources" : [
+    "Sources/Glyph.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Glyph",
+    "product" : "Glyph",
+    "target" : "Glyph",
+    "targetPath" : "Sources/Glyph"
+  }
+}

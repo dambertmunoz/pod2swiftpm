@@ -1,0 +1,89 @@
+{
+  "consumers" : [
+    {
+      "effectiveSubspecs" : [
+        "orbit-ui"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "orbit_ui",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'orbit-ui' directory (not performed)",
+        "link package product 'orbit_ui' to target 'Showcase' (not performed)",
+        "remove pod 'orbit-ui' from the Podfile entry for 'Showcase' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+
+      ],
+      "target" : "Showcase"
+    }
+  ],
+  "diagnostics" : [
+
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "orbit-ui",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/**/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "orbit_ui",
+    "name" : "orbit-ui",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.3.0"
+  },
+  "podspecFile" : "orbit-ui.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "orbit-ui"
+  ],
+  "sources" : [
+    "Sources/Orbit.swift",
+    "Sources/Views/Ring.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "orbit-ui",
+    "product" : "orbit_ui",
+    "target" : "orbit_ui",
+    "targetPath" : "Sources/orbit_ui"
+  }
+}

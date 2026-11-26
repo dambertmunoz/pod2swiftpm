@@ -1,0 +1,159 @@
+{
+  "consumers" : [
+    {
+      "effectiveSubspecs" : [
+        "Harbor",
+        "Harbor/Core"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "Harbor",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Harbor' directory (not performed)",
+        "link package product 'Harbor' to target 'AppA' (not performed)",
+        "remove pod 'Harbor' from the Podfile entry for 'AppA' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+
+      ],
+      "target" : "AppA"
+    },
+    {
+      "effectiveSubspecs" : [
+        "Harbor",
+        "Harbor/Core"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "Harbor",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Harbor' directory (not performed)",
+        "link package product 'Harbor' to target 'AppB' (not performed)",
+        "remove pod 'Harbor' from the Podfile entry for 'AppB' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Harbor/Core"
+      ],
+      "target" : "AppB"
+    }
+  ],
+  "diagnostics" : [
+
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Harbor",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Harbor/Core",
+      "parent" : "Harbor",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Harbor/Extras",
+      "parent" : "Harbor",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Extras/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Harbor",
+    "name" : "Harbor",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "2.0.0"
+  },
+  "podspecFile" : "Harbor.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Harbor",
+    "Harbor/Core"
+  ],
+  "sources" : [
+    "Sources/Core/Dock.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Harbor",
+    "product" : "Harbor",
+    "target" : "Harbor",
+    "targetPath" : "Sources/Harbor"
+  }
+}

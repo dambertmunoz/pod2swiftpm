@@ -1,0 +1,136 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_PLATFORM_OVERRIDE",
+      "message" : "platform-scoped attribute block 'ios' is not supported",
+      "remediation" : "Declare platforms once on the root spec and remove per-subspec platforms and platform-scoped blocks (ios/osx/tvos/watchos/visionos), or migrate those variants by hand.",
+      "severity" : "blocker",
+      "subject" : "Vista.ios"
+    },
+    {
+      "code" : "E_PLATFORM_OVERRIDE",
+      "message" : "platform-scoped attribute block 'osx' is not supported",
+      "remediation" : "Declare platforms once on the root spec and remove per-subspec platforms and platform-scoped blocks (ios/osx/tvos/watchos/visionos), or migrate those variants by hand.",
+      "severity" : "blocker",
+      "subject" : "Vista.osx"
+    },
+    {
+      "code" : "E_PLATFORM_OVERRIDE",
+      "message" : "subspecs must not override platforms",
+      "remediation" : "Declare platforms once on the root spec and remove per-subspec platforms and platform-scoped blocks (ios/osx/tvos/watchos/visionos), or migrate those variants by hand.",
+      "severity" : "blocker",
+      "subject" : "Vista/Widgets.platforms"
+    },
+    {
+      "code" : "W_DEFAULT_ALL_SUBSPECS",
+      "message" : "no default_subspecs; all top-level subspecs are selected",
+      "remediation" : "No default_subspecs: CocoaPods installs all subspecs. Add default_subspecs or request subspecs explicitly to narrow.",
+      "severity" : "warning",
+      "subject" : "Vista"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Vista",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Vista/Widgets",
+      "parent" : "Vista",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Widgets/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Vista",
+    "name" : "Vista",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Vista.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Vista",
+    "Vista/Widgets"
+  ],
+  "sources" : [
+    "Sources/Vista.swift",
+    "Widgets/Widget.swift"
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Vista",
+    "product" : "Vista",
+    "target" : "Vista",
+    "targetPath" : "Sources/Vista"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Ember",
+  "version": "0.4.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 11-default-subspecs-none.",
+  "homepage": "https://example.invalid/ember",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "0.4.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "source_files": "Sources/Ember.swift",
+  "default_subspecs": "none",
+  "subspecs": [
+    {
+      "name": "Extras",
+      "source_files": "Sources/Extras/*.swift"
+    }
+  ]
+}

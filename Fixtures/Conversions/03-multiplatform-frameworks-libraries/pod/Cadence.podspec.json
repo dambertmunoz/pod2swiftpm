@@ -1,0 +1,41 @@
+{
+  "name": "Cadence",
+  "version": "3.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 03-multiplatform-frameworks-libraries.",
+  "homepage": "https://example.invalid/cadence",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "3.0.0"
+  },
+  "platforms": {
+    "ios": "14.0",
+    "osx": "11.0",
+    "tvos": "15",
+    "watchos": "7.0",
+    "visionos": "1.0"
+  },
+  "requires_arc": true,
+  "static_framework": true,
+  "frameworks": [
+    "Foundation"
+  ],
+  "libraries": "z",
+  "source_files": "Sources/Cadence/*.swift",
+  "subspecs": [
+    {
+      "name": "Audio",
+      "source_files": "Sources/Audio/*.swift",
+      "frameworks": "AVFoundation"
+    },
+    {
+      "name": "Timing",
+      "source_files": "Sources/Timing/*.swift"
+    }
+  ]
+}

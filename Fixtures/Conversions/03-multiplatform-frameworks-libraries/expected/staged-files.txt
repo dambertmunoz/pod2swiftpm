@@ -1,0 +1,4 @@
+Package.swift
+Sources/Cadence/Sources/Audio/Player.swift
+Sources/Cadence/Sources/Cadence/Cadence.swift
+Sources/Cadence/Sources/Timing/Metronome.swift

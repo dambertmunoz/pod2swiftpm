@@ -3,6 +3,15 @@ import Foundation
 enum PathRules {
     static let maxLength = 200
     static let maxSegments = 12
+    static let maxBraceGroups = 4
+    static let maxAlternatives = 64
+
+    /// CocoaPods' SOURCE_FILE_EXTENSIONS minus Swift: the files a directory pattern in
+    /// `source_files` also picks up, and that make a module mixed-language.
+    static let foreignSourceExtensions: Set<String> = [
+        "m", "mm", "i", "c", "cc", "cxx", "cpp", "c++",
+        "h", "hh", "hpp", "ipp", "tpp", "hxx", "def", "inl", "inc",
+    ]
 
     struct Problem: Error, Equatable {
         let code: String
@@ -11,9 +20,8 @@ enum PathRules {
 
     enum Segment: Equatable {
         case literal(String)
-        case star
-        case starExt(String)   // includes the leading dot, e.g. ".swift"
-        case doubleStar
+        case wildcard(String)   // one segment containing '*', matched like Ruby's File.fnmatch
+        case doubleStar         // a whole '**' segment followed by '/': zero or more directories
     }
 
     static func isAlnum(_ v: UInt32) -> Bool {
@@ -38,15 +46,106 @@ enum PathRules {
         }
     }
 
+    /// A pod or subspec name such as "AuroraKit", "lottie-ios" or "R.swift".
+    static func isPodName(_ s: String) -> Bool {
+        isSafeToken(s) && !s.hasPrefix(".") && !s.hasPrefix("-")
+    }
+
+    /// "Pod" or "Pod/Subspec"; deeper (nested) names are rejected.
     static func isSpecName(_ s: String) -> Bool {
         let parts = s.split(separator: "/", omittingEmptySubsequences: false)
-        return (1...2).contains(parts.count) && parts.allSatisfy { isIdentifier(String($0)) }
+        return (1...2).contains(parts.count) && parts.allSatisfy { isPodName(String($0)) }
+    }
+
+    /// CocoaPods' `c99ext_identifier` (cocoapods-core specification.rb):
+    /// `gsub(/^([0-9])/, '_\1').gsub(/[^a-zA-Z0-9_]/, '_').gsub(/_+/, '_')`.
+    /// "lottie-ios" -> "lottie_ios", "3DKit" -> "_3DKit", "R.swift" -> "R_swift", "a--b" -> "a_b".
+    static func c99Identifier(_ s: String) -> String {
+        var out = ""
+        for u in s.unicodeScalars {
+            out += (isAlnum(u.value) || u == "_") ? String(u) : "_"
+        }
+        if let first = out.unicodeScalars.first, first.value >= 48 && first.value <= 57 {
+            out = "_" + out
+        }
+        while out.contains("__") { out = out.replacingOccurrences(of: "__", with: "_") }
+        return out
     }
 
     static func isDeploymentVersion(_ s: String) -> Bool {
         let parts = s.split(separator: ".", omittingEmptySubsequences: false)
         guard (1...3).contains(parts.count) else { return false }
         return parts.allSatisfy { !$0.isEmpty && $0.count <= 4 && $0.unicodeScalars.allSatisfy { $0.value >= 48 && $0.value <= 57 } }
+    }
+
+    static func isPathScalar(_ u: Unicode.Scalar) -> Bool {
+        isAlnum(u.value) || u == "." || u == "_" || u == "-" || u == "+" || u == "@" || u == "/"
+    }
+
+    /// Expands non-nested `{a,b}` alternatives the way CocoaPods does before matching
+    /// (`dir_glob_equivalent_patterns`). Bounded in groups and total alternatives.
+    static func expandBraces(_ pattern: String) -> Result<[String], Problem> {
+        func fail(_ why: String) -> Result<[String], Problem> {
+            .failure(Problem(code: "E_GLOB_UNSUPPORTED", reason: why))
+        }
+        var results = [""]
+        var groups = 0
+        var i = pattern.startIndex
+        while i < pattern.endIndex {
+            let c = pattern[i]
+            if c == "}" { return fail("unbalanced '}' in brace pattern") }
+            guard c == "{" else {
+                results = results.map { $0 + String(c) }
+                i = pattern.index(after: i)
+                continue
+            }
+            guard let close = pattern[i...].firstIndex(of: "}") else { return fail("unbalanced '{' in brace pattern") }
+            let body = pattern[pattern.index(after: i)..<close]
+            if body.contains("{") { return fail("nested brace patterns are not supported") }
+            groups += 1
+            if groups > maxBraceGroups { return fail("more than \(maxBraceGroups) brace groups") }
+            let alternatives = body.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+            results = results.flatMap { prefix in alternatives.map { prefix + $0 } }
+            if results.count > maxAlternatives { return fail("brace pattern expands to more than \(maxAlternatives) alternatives") }
+            i = pattern.index(after: close)
+        }
+        var seen = Set<String>()
+        return .success(results.filter { seen.insert($0).inserted })
+    }
+
+    /// Validates a podspec file pattern and returns one segment list per brace alternative.
+    /// A single trailing "/" (CocoaPods' directory spelling, e.g. "Sources/Kit/") is accepted.
+    static func compile(_ pattern: String) -> Result<[[Segment]], Problem> {
+        if pattern.isEmpty { return .failure(Problem(code: "E_PATH_UNSAFE", reason: "empty path")) }
+        if pattern.count > maxLength {
+            return .failure(Problem(code: "E_PATH_UNSAFE", reason: "path longer than \(maxLength) characters"))
+        }
+        var p = pattern
+        if p.count > 1 && p.hasSuffix("/") { p.removeLast() }
+        let alternatives: [String]
+        switch expandBraces(p) {
+        case .failure(let problem): return .failure(problem)
+        case .success(let list): alternatives = list
+        }
+        var compiled: [[Segment]] = []
+        for alternative in alternatives {
+            switch parse(alternative, allowGlob: true) {
+            case .failure(let problem): return .failure(problem)
+            case .success(let segs): compiled.append(segs)
+            }
+        }
+        return .success(compiled)
+    }
+
+    /// True when the pattern is one plain relative path: no wildcard and no braces. Only such a
+    /// pattern can name a directory for CocoaPods (`directory?(pattern)` runs before brace expansion).
+    static func isPlainPattern(_ pattern: String) -> Bool {
+        !pattern.contains("*") && !pattern.contains("{")
+    }
+
+    /// A name read from a directory listing, safe to print in a diagnostic.
+    static func printable(_ rel: String) -> String {
+        rel.count <= maxLength && rel.unicodeScalars.allSatisfy(isPathScalar) ? rel : "<unsafe-name>"
     }
 
     static func parse(_ pattern: String, allowGlob: Bool) -> Result<[Segment], Problem> {
@@ -57,13 +156,13 @@ enum PathRules {
         if pattern.count > maxLength { return fail("E_PATH_UNSAFE", "path longer than \(maxLength) characters") }
         if pattern.hasPrefix("/") { return fail("E_PATH_UNSAFE", "absolute path") }
         for u in pattern.unicodeScalars {
-            if isAlnum(u.value) || u == "." || u == "_" || u == "-" || u == "+" || u == "/" { continue }
+            if isPathScalar(u) { continue }
             if u == "*" {
                 if allowGlob { continue }
                 return fail("E_GLOB_UNSUPPORTED", "wildcards are not allowed here")
             }
             if u == "{" || u == "}" || u == "[" || u == "]" || u == "?" {
-                return fail("E_GLOB_UNSUPPORTED", "unsupported glob syntax")
+                return fail("E_GLOB_UNSUPPORTED", "unsupported glob syntax ('?', '[...]' or misplaced braces)")
             }
             return fail("E_PATH_UNSAFE", "disallowed character (backslash, space, control, '~' or non-ASCII)")
         }
@@ -75,21 +174,39 @@ enum PathRules {
             if s == "." || s == ".." { return fail("E_PATH_UNSAFE", "'.' or '..' segment escapes or aliases the root") }
             if s.hasPrefix(".") { return fail("E_PATH_UNSAFE", "hidden path segment") }
             if s.contains("*") {
-                if s == "**" {
-                    if i == raw.count - 1 { return fail("E_GLOB_UNSUPPORTED", "'**' cannot be the final segment") }
-                    segs.append(.doubleStar)
-                } else if s == "*" {
-                    segs.append(.star)
-                } else if s.hasPrefix("*."), s.count > 2, !s.dropFirst().contains("*") {
-                    segs.append(.starExt(String(s.dropFirst())))
-                } else {
-                    return fail("E_GLOB_UNSUPPORTED", "only '*', '*.ext' and '**' whole-segment globs are supported")
-                }
+                // As in fnmatch with FNM_PATHNAME, '**' only recurses when followed by '/';
+                // anywhere else it behaves like '*'.
+                segs.append(s == "**" && i < raw.count - 1 ? .doubleStar : .wildcard(s))
             } else {
                 segs.append(.literal(s))
             }
         }
         return .success(segs)
+    }
+
+    /// Case-insensitive '*' matching within one path segment (CocoaPods uses FNM_CASEFOLD).
+    static func wildcardMatch(_ pattern: String, _ name: String) -> Bool {
+        let p = Array(pattern.lowercased().unicodeScalars)
+        let n = Array(name.lowercased().unicodeScalars)
+        var pi = 0, ni = 0, star = -1, mark = 0
+        while ni < n.count {
+            if pi < p.count && p[pi] == "*" {
+                star = pi
+                mark = ni
+                pi += 1
+            } else if pi < p.count && p[pi] == n[ni] {
+                pi += 1
+                ni += 1
+            } else if star >= 0 {
+                pi = star + 1
+                mark += 1
+                ni = mark
+            } else {
+                return false
+            }
+        }
+        while pi < p.count && p[pi] == "*" { pi += 1 }
+        return pi == p.count
     }
 }
 
@@ -101,8 +218,13 @@ struct FileEntry: Equatable {
 
 struct ExpandOutcome {
     var files: [FileEntry] = []
+    /// Directories matched by the final segment. Callers decide what a directory means.
     var directoryHits: [String] = []
+    /// Always reported: symlinks and special files.
     var issues: [PathRules.Problem] = []
+    /// Literal components that did not exist. Only meaningful when nothing matched at all,
+    /// because a literal reached through a wildcard is expected to be absent in some places.
+    var missing: [PathRules.Problem] = []
 }
 
 /// Read-only view of the source root. Never follows symlinks: any symlink encountered
@@ -129,12 +251,14 @@ final class SourceTree {
         ((try? fm.contentsOfDirectory(atPath: path(rel))) ?? []).sorted()
     }
 
-    private func matches(_ seg: PathRules.Segment, _ name: String) -> Bool {
-        switch seg {
-        case .star: return true
-        case .starExt(let ext): return name.hasSuffix(ext) && name.count > ext.count
-        default: return false
-        }
+    /// Stats through a symlink without reading it: could the link hide matches below it?
+    private func linksToDirectory(_ rel: String) -> Bool {
+        var isDir: ObjCBool = false
+        return fm.fileExists(atPath: path(rel), isDirectory: &isDir) && isDir.boolValue
+    }
+
+    private func symlinkIssue(_ rel: String) -> PathRules.Problem {
+        .init(code: "E_SYMLINK", reason: "'\(PathRules.printable(rel))' is a symlink")
     }
 
     /// Refuses symlinks in any selected path component, not only the final entry.
@@ -157,20 +281,39 @@ final class SourceTree {
         return true
     }
 
-    func expand(_ segs: [PathRules.Segment], pattern: String) -> ExpandOutcome {
+    /// Resolves every brace alternative of one pattern and merges the results.
+    func expand(_ alternatives: [[PathRules.Segment]]) -> ExpandOutcome {
         var out = ExpandOutcome()
-        walk(dir: "", index: 0, depth: 0, segs: segs, pattern: pattern, out: &out)
+        for segs in alternatives where !segs.isEmpty {
+            walk(dir: "", index: 0, depth: 0, segs: segs, out: &out)
+        }
         var seen = Set<String>()
         out.files = out.files.filter { seen.insert($0.rel).inserted }.sorted { $0.rel < $1.rel }
         out.directoryHits = Array(Set(out.directoryHits)).sorted()
-        if out.files.isEmpty && out.directoryHits.isEmpty && out.issues.isEmpty {
-            out.issues.append(.init(code: "E_PATH_MISSING", reason: "pattern '\(pattern)' matched no files"))
+        return out
+    }
+
+    /// CocoaPods expands a directory listed in `source_files` to `dir/*{source extensions}`:
+    /// the directory's own files with a source extension, never its subdirectories.
+    func topLevelSourceFiles(of dir: String, extensions: Set<String>) -> ExpandOutcome {
+        var out = ExpandOutcome()
+        for name in children(dir) {
+            guard allowVisit() else { break }
+            guard !name.hasPrefix("."),
+                  extensions.contains(URL(fileURLWithPath: name).pathExtension.lowercased()) else { continue }
+            let rel = dir + "/" + name
+            guard let a = attrs(rel) else { continue }
+            if a.type == .typeSymbolicLink {
+                out.issues.append(symlinkIssue(rel))
+            } else if a.type == .typeRegular {
+                out.files.append(FileEntry(rel: rel, size: a.size, mtime: a.mtime))
+            }
         }
         return out
     }
 
     private func walk(dir: String, index: Int, depth: Int, segs: [PathRules.Segment],
-                      pattern: String, out: inout ExpandOutcome) {
+                      out: inout ExpandOutcome) {
         guard allowVisit() else { return }
         let isLast = index == segs.count - 1
         func join(_ n: String) -> String { dir.isEmpty ? n : dir + "/" + n }
@@ -179,7 +322,7 @@ final class SourceTree {
         case .literal(let name):
             let rel = join(name)
             guard let a = attrs(rel) else {
-                out.issues.append(.init(code: "E_PATH_MISSING", reason: "'\(rel)' does not exist"))
+                out.missing.append(.init(code: "E_PATH_MISSING", reason: "'\(rel)' does not exist"))
                 return
             }
             if a.type == .typeSymbolicLink {
@@ -195,28 +338,34 @@ final class SourceTree {
                     out.issues.append(.init(code: "E_PATH_UNSAFE", reason: "'\(rel)' is not a regular file"))
                 }
             } else if a.type == .typeDirectory {
-                walk(dir: rel, index: index + 1, depth: depth, segs: segs, pattern: pattern, out: &out)
+                walk(dir: rel, index: index + 1, depth: depth, segs: segs, out: &out)
             } else {
-                out.issues.append(.init(code: "E_PATH_MISSING", reason: "'\(rel)' is not a directory"))
+                out.missing.append(.init(code: "E_PATH_MISSING", reason: "'\(rel)' is not a directory"))
             }
-        case .star, .starExt:
+        case .wildcard(let pattern):
             for name in children(dir) {
                 guard allowVisit() else { break }
-                guard !name.hasPrefix("."), matches(segs[index], name) else { continue }
+                guard !name.hasPrefix("."), PathRules.wildcardMatch(pattern, name) else { continue }
                 let rel = join(name)
                 guard let a = attrs(rel) else { continue }
                 if a.type == .typeSymbolicLink {
-                    out.issues.append(.init(code: "E_SYMLINK", reason: "'\(rel)' is a symlink"))
+                    // A final segment selects the link itself; a middle one only matters if the
+                    // link stands for a directory the rest of the pattern would descend into.
+                    if isLast || linksToDirectory(rel) { out.issues.append(symlinkIssue(rel)) }
                     continue
                 }
                 if isLast {
-                    if a.type == .typeRegular { out.files.append(FileEntry(rel: rel, size: a.size, mtime: a.mtime)) }
+                    if a.type == .typeRegular {
+                        out.files.append(FileEntry(rel: rel, size: a.size, mtime: a.mtime))
+                    } else if a.type == .typeDirectory {
+                        out.directoryHits.append(rel)
+                    }
                 } else if a.type == .typeDirectory {
-                    walk(dir: rel, index: index + 1, depth: depth, segs: segs, pattern: pattern, out: &out)
+                    walk(dir: rel, index: index + 1, depth: depth, segs: segs, out: &out)
                 }
             }
         case .doubleStar:
-            walk(dir: dir, index: index + 1, depth: depth, segs: segs, pattern: pattern, out: &out)
+            walk(dir: dir, index: index + 1, depth: depth, segs: segs, out: &out)
             guard depth < PathRules.maxSegments else { return }
             for name in children(dir) {
                 guard allowVisit() else { break }
@@ -224,9 +373,11 @@ final class SourceTree {
                 let rel = join(name)
                 guard let a = attrs(rel) else { continue }
                 if a.type == .typeSymbolicLink {
-                    out.issues.append(.init(code: "E_SYMLINK", reason: "'\(rel)' is a symlink"))
+                    // Symlinked files are judged by the next segment, which reports them only if
+                    // they match; a symlinked directory could hide matches, so it blocks.
+                    if linksToDirectory(rel) { out.issues.append(symlinkIssue(rel)) }
                 } else if a.type == .typeDirectory {
-                    walk(dir: rel, index: index, depth: depth + 1, segs: segs, pattern: pattern, out: &out)
+                    walk(dir: rel, index: index, depth: depth + 1, segs: segs, out: &out)
                 }
             }
         }

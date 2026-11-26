@@ -1,0 +1,155 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_NESTED_SUBSPECS",
+      "message" : "nested implicit subspec selections are not modeled",
+      "remediation" : "Migrate nested subspecs manually; this MVP only supports one level.",
+      "severity" : "blocker",
+      "subject" : "Nest/Core.subspecs"
+    },
+    {
+      "code" : "E_NESTED_SUBSPECS",
+      "message" : "dependency on a nested subspec is not modeled",
+      "remediation" : "Migrate nested subspecs manually; this MVP only supports one level.",
+      "severity" : "blocker",
+      "subject" : "Nest/UI.dependencies.Nest/Core/Deep"
+    },
+    {
+      "code" : "W_DEFAULT_ALL_SUBSPECS",
+      "message" : "no default_subspecs; all top-level subspecs are selected",
+      "remediation" : "No default_subspecs: CocoaPods installs all subspecs. Add default_subspecs or request subspecs explicitly to narrow.",
+      "severity" : "warning",
+      "subject" : "Nest"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/Core",
+      "parent" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/UI",
+      "parent" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/UI/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Nest",
+    "name" : "Nest",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Nest.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Nest",
+    "Nest/Core",
+    "Nest/UI"
+  ],
+  "sources" : [
+    "Sources/Core/Core.swift",
+    "Sources/UI/UI.swift"
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Nest",
+    "product" : "Nest",
+    "target" : "Nest",
+    "targetPath" : "Sources/Nest"
+  }
+}

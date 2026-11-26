@@ -1,0 +1,36 @@
+{
+  "name": "Beacon",
+  "version": "1.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 10-explicit-subspec-selection.",
+  "homepage": "https://example.invalid/beacon",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.0.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "subspecs": [
+    {
+      "name": "Network",
+      "source_files": "Sources/Network/*.swift"
+    },
+    {
+      "name": "Storage",
+      "source_files": "Sources/Storage/*.swift",
+      "dependencies": {
+        "Beacon/Network": []
+      }
+    },
+    {
+      "name": "UI",
+      "source_files": "Sources/UI/*.swift"
+    }
+  ]
+}

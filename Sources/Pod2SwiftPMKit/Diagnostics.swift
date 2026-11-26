@@ -58,7 +58,7 @@ enum Remediation {
         case "E_SPEC_INVALID":
             return "Fix the podspec JSON so the field has the documented type, then re-run."
         case "E_MODULE_NAME":
-            return "Use a pod name that is already a valid Swift identifier ([A-Za-z_][A-Za-z0-9_]*), or migrate this pod by hand."
+            return "Set module_name to a valid Swift identifier ([A-Za-z_][A-Za-z0-9_]*), or rename the pod so one can be derived."
         case "E_SPEC_UNSUPPORTED_ATTRIBUTE":
             return "Remove the attribute if it is irrelevant, or migrate this pod by hand; pod2swiftpm only models a Swift-only subset."
         case "E_PREPARE_COMMAND":
@@ -72,9 +72,9 @@ enum Remediation {
         case "E_OBJC_HEADERS":
             return "Header/module-map attributes imply ObjC/C/C++ content. This tool is Swift-only; migrate this pod by hand."
         case "E_PLATFORM_OVERRIDE":
-            return "Declare a single platforms.ios value on the root spec and remove per-subspec or per-platform overrides."
+            return "Declare platforms once on the root spec and remove per-subspec platforms and platform-scoped blocks (ios/osx/tvos/watchos/visionos), or migrate those variants by hand."
         case "E_PLATFORM_UNSUPPORTED":
-            return "Declare exactly platforms: {\"ios\": \"<major[.minor[.patch]]>\"} on the root spec; other platforms are unsupported."
+            return "Declare platforms with deployment targets on the root spec, e.g. {\"ios\": \"15.0\", \"osx\": \"12.0\"}. Supported keys: ios, osx (macos), tvos, watchos, visionos."
         case "E_EXTERNAL_DEPENDENCY":
             return "Cross-pod dependencies are never fetched and no mapping is implemented. Add the package dependency to the generated manifest by hand after review, or inline the code."
         case "E_EXPLICIT_ROOT_CONTENT":
@@ -91,12 +91,10 @@ enum Remediation {
             return "Only .swift files are accepted. Remove ObjC/C/C++ files from source_files or keep this pod on CocoaPods."
         case "E_SOURCE_NOT_SWIFT":
             return "Restrict source_files to .swift files, e.g. \"Sources/**/*.swift\"."
-        case "E_SOURCE_DIRECTORY":
-            return "List files or a bounded glob such as \"Dir/**/*.swift\" instead of a bare directory."
         case "E_PATH_UNSAFE":
-            return "Use relative paths inside the source root made of [A-Za-z0-9._+-] with no '..', hidden segments, absolute paths or backslashes."
+            return "Use relative paths inside the source root made of [A-Za-z0-9._+@-] with no '..', hidden segments, absolute paths, spaces or backslashes."
         case "E_GLOB_UNSUPPORTED":
-            return "Supported globs: a whole-segment '*', '*.ext', or a non-final whole-segment '**'. Replace braces/brackets/'?' with explicit patterns."
+            return "Supported globs: '*' inside a segment (e.g. '*.swift', '*Tests.swift'), '**/' and non-nested braces such as '*.{swift,txt}'. Replace '?', '[...]' and nested braces with explicit patterns."
         case "E_PATH_MISSING":
             return "Create the file, fix the pattern, or remove it from the podspec."
         case "E_SYMLINK":
@@ -107,6 +105,8 @@ enum Remediation {
             return "List only simple inert files, or migrate build-processed resources manually."
         case "E_RESOURCE_COLLISION":
             return "Use distinct resource basenames, or implement a reviewed custom bundle strategy."
+        case "E_PATH_CASE_COLLISION":
+            return "List each file once, spelled exactly as it is on disk; names that differ only in case cannot both be staged."
         case "E_FILE_CAP":
             return "Narrow the patterns or split the pod; the file count cap protects against accidental mass copies."
         case "E_FILE_TOO_LARGE":
@@ -123,6 +123,16 @@ enum Remediation {
             return "Linkage is chosen by the consuming project; SwiftPM's automatic library type is used."
         case "W_DEFAULT_ALL_SUBSPECS":
             return "No default_subspecs: CocoaPods installs all subspecs. Add default_subspecs or request subspecs explicitly to narrow."
+        case "W_SOURCE_DIRECTORY_EXPANDED":
+            return "A directory in source_files means its own top-level source files (CocoaPods' rule). Add 'Dir/**/*.swift' if subdirectories must be included."
+        case "W_RESOURCE_BUNDLE_MERGED":
+            return "SwiftPM gives a target one resource bundle. Replace lookups of the named .bundle with Bundle.module (#if SWIFT_PACKAGE) after review."
+        case "W_TEST_SPECS_IGNORED":
+            return "Port test specs to a SwiftPM testTarget by hand if you need them."
+        case "W_APP_SPECS_IGNORED":
+            return "App specs have no SwiftPM equivalent; keep the demo app in an Xcode project."
+        case "W_PRESERVE_PATHS_IGNORED":
+            return "Copy any preserved files that the build really needs into the staged package by hand."
         case "W_NO_CONSUMERS":
             return "Pass --consumers to report per-target wiring; no consumer mapping was provided."
         default:

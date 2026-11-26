@@ -1,0 +1,82 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+        "Sources/**/*Tests.swift",
+        "Sources/Internal",
+        "Sources/Quill/Debug{Menu,Overlay}.swift"
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Quill",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/**/*.{h,m,swift}"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Quill",
+    "name" : "Quill",
+    "platforms" : {
+      "ios" : "16.0"
+    },
+    "version" : "0.9.0"
+  },
+  "podspecFile" : "Quill.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Quill"
+  ],
+  "sources" : [
+    "Sources/Quill/Editor/Editor.swift",
+    "Sources/Quill/Quill.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Quill",
+    "product" : "Quill",
+    "target" : "Quill",
+    "targetPath" : "Sources/Quill"
+  }
+}

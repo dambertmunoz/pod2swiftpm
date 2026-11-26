@@ -1,0 +1,21 @@
+{
+  "name": "Prism.swift",
+  "version": "2.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 07-explicit-module-name.",
+  "homepage": "https://example.invalid/prism.swift",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "2.0.0"
+  },
+  "module_name": "Prism",
+  "platforms": {
+    "ios": "15.0"
+  },
+  "source_files": "Sources/*.swift"
+}

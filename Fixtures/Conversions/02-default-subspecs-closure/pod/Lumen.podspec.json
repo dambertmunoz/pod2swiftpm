@@ -1,0 +1,46 @@
+{
+  "name": "Lumen",
+  "version": "2.1.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 02-default-subspecs-closure.",
+  "homepage": "https://example.invalid/lumen",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "2.1.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "swift_versions": [
+    "5.9"
+  ],
+  "source_files": "Lumen/Base/**/*.swift",
+  "default_subspecs": [
+    "UI"
+  ],
+  "subspecs": [
+    {
+      "name": "Core",
+      "source_files": "Lumen/Core/*.swift",
+      "resources": [
+        "Lumen/Assets/*.json"
+      ]
+    },
+    {
+      "name": "UI",
+      "source_files": "Lumen/UI/*.swift",
+      "dependencies": {
+        "Lumen/Core": []
+      }
+    },
+    {
+      "name": "Extras",
+      "source_files": "Lumen/Extras/*.swift"
+    }
+  ]
+}

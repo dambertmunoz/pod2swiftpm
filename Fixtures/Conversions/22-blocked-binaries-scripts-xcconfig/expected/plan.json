@@ -1,0 +1,107 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_CUSTOM_XCCONFIG",
+      "message" : "attribute 'pod_target_xcconfig' is not supported",
+      "remediation" : "Custom xcconfig has no faithful SwiftPM equivalent here. Move the settings into the consuming project or use unsafeFlags manually after review.",
+      "severity" : "blocker",
+      "subject" : "Forge.pod_target_xcconfig"
+    },
+    {
+      "code" : "E_PREPARE_COMMAND",
+      "message" : "attribute 'prepare_command' is not supported",
+      "remediation" : "prepare_command runs arbitrary shell and is never executed. For trusted code only, arrange an independently reviewed preparation step and migrate the produced files explicitly.",
+      "severity" : "blocker",
+      "subject" : "Forge.prepare_command"
+    },
+    {
+      "code" : "E_SCRIPT_PHASE",
+      "message" : "attribute 'script_phases' is not supported",
+      "remediation" : "Script phases are never executed or translated. Replace them with an explicit, reviewed build step outside this tool.",
+      "severity" : "blocker",
+      "subject" : "Forge.script_phases"
+    },
+    {
+      "code" : "E_VENDORED_BINARY",
+      "message" : "attribute 'vendored_frameworks' is not supported",
+      "remediation" : "Vendored binaries are out of scope. Package them yourself as a binaryTarget after review.",
+      "severity" : "blocker",
+      "subject" : "Forge.vendored_frameworks"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Forge",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Forge",
+    "name" : "Forge",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Forge.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Forge"
+  ],
+  "sources" : [
+    "Sources/Forge.swift"
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Forge",
+    "product" : "Forge",
+    "target" : "Forge",
+    "targetPath" : "Sources/Forge"
+  }
+}

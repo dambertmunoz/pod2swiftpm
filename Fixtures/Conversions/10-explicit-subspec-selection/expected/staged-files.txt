@@ -1,0 +1,3 @@
+Package.swift
+Sources/Beacon/Sources/Network/Network.swift
+Sources/Beacon/Sources/Storage/Storage.swift

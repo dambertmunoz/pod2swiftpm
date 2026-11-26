@@ -1,55 +1,7 @@
 import XCTest
 @testable import Pod2SwiftPMKit
 
-// MARK: - Helpers
-
-private let repoRoot: URL = URL(fileURLWithPath: #filePath)
-    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-
-private func fixture(_ rel: String) -> String { repoRoot.appendingPathComponent("Fixtures/" + rel).path }
-
-private func auroraOptions(consumers: String? = "consumers.aurora.json") -> PlanOptions {
-    PlanOptions(podspecPath: fixture("AuroraKit/AuroraKit.podspec.json"),
-                sourceRoot: fixture("AuroraKit"),
-                consumersPath: consumers.map(fixture))
-}
-
-/// A scratch directory with a `src` tree and helpers to write specs/files.
-private final class Scratch {
-    let dir: URL
-    var src: URL { dir.appendingPathComponent("src") }
-    var outside: URL { dir.appendingPathComponent("outside") }
-
-    init() throws {
-        let base = FileManager.default.temporaryDirectory
-            .appendingPathComponent("p2s-" + UUID().uuidString)
-        try FileManager.default.createDirectory(at: base.appendingPathComponent("src"), withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: base.appendingPathComponent("outside"), withIntermediateDirectories: true)
-        dir = base.resolvingSymlinksInPath()
-    }
-
-    deinit { try? FileManager.default.removeItem(at: dir) }
-
-    func write(_ rel: String, _ text: String = "// x\n", under: URL? = nil) throws {
-        let u = (under ?? src).appendingPathComponent(rel)
-        try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try text.write(to: u, atomically: true, encoding: .utf8)
-    }
-
-    func options(_ extra: [String: Any] = [:]) throws -> PlanOptions {
-        var spec: [String: Any] = ["name": "Demo", "version": "1.0", "platforms": ["ios": "15.0"],
-                                   "source_files": "Lib/*.swift"]
-        for (k, v) in extra { spec[k] = v }
-        let data = try JSONSerialization.data(withJSONObject: spec)
-        let p = dir.appendingPathComponent("Demo.podspec.json")
-        try data.write(to: p)
-        return PlanOptions(podspecPath: p.path, sourceRoot: src.path)
-    }
-}
-
-private func codes(_ plan: Plan, _ sev: Severity = .blocker) -> [String] {
-    plan.diagnostics.filter { $0.severity == sev }.map { $0.code }
-}
+// Shared helpers live in TestSupport.swift.
 
 // MARK: - Tests
 
@@ -194,17 +146,20 @@ final class Pod2SwiftPMKitTests: XCTestCase {
             ("E_CUSTOM_XCCONFIG", ["pod_target_xcconfig": ["A": "B"]]),
             ("E_OBJC_HEADERS", ["public_header_files": "Lib/*.h"]),
             ("E_EXTERNAL_DEPENDENCY", ["dependencies": ["Alamofire": ["~> 5.0"]]]),
-            ("E_PLATFORM_UNSUPPORTED", ["platforms": ["ios": "15.0", "osx": "12.0"]]),
+            ("E_PLATFORM_UNSUPPORTED", ["platforms": ["ios": "15.0", "android": "8.0"]]),
+            ("E_PLATFORM_UNSUPPORTED", ["platforms": [String: Any]()]),
             ("E_PLATFORM_OVERRIDE", ["ios": ["deployment_target": "16.0"]]),
             ("E_PLATFORM_OVERRIDE", ["subspecs": [["name": "A", "platforms": ["ios": "16.0"], "source_files": "Lib/*.swift"]]]),
-            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["resource_bundles": ["B": ["x/*"]]]),
+            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["weak_frameworks": "SwiftUI"]),
+            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["compiler_flags": "-DDEBUG"]),
             ("E_PATH_MISSING", ["source_files": "Lib/Missing.swift"]),
             ("E_PATH_UNSAFE", ["source_files": "../outside/*.swift"]),
             ("E_PATH_UNSAFE", ["source_files": "/etc/*.swift"]),
             ("E_PATH_UNSAFE", ["source_files": "Lib\\A.swift"]),
-            ("E_GLOB_UNSUPPORTED", ["source_files": "Lib/{A,B}.swift"]),
+            ("E_GLOB_UNSUPPORTED", ["source_files": "Lib/?.swift"]),
+            ("E_GLOB_UNSUPPORTED", ["source_files": "Lib/{A,{B}}.swift"]),
             ("E_MIXED_LANGUAGE", ["source_files": ["Lib/*.swift", "Lib/Legacy.m"]]),
-            ("E_SOURCE_DIRECTORY", ["source_files": "Lib"]),
+            ("E_MIXED_LANGUAGE", ["source_files": "Lib"]),   // a bare directory picks up Legacy.m
             ("E_RESOURCE_DIRECTORY", ["resources": "Lib"]),
             ("E_UNKNOWN_SUBSPEC", ["default_subspecs": ["Nope"]]),
         ]

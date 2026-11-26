@@ -1,0 +1,30 @@
+{
+  "name": "Glyph",
+  "version": "1.1.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 08-resources-images-fonts-privacy.",
+  "homepage": "https://example.invalid/glyph",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.1.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "source_files": "Sources/*.swift",
+  "resources": [
+    "Resources/Images/*.png",
+    "Resources/Fonts/*.{ttf,otf}",
+    "Resources/Sounds/tap.caf"
+  ],
+  "resource_bundles": {
+    "Glyph_Privacy": [
+      "Resources/PrivacyInfo.xcprivacy"
+    ]
+  }
+}

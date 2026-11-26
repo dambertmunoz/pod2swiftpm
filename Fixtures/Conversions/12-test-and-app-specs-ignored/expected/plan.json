@@ -1,0 +1,100 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_APP_SPECS_IGNORED",
+      "message" : "app specs are not converted; only the library module is staged",
+      "remediation" : "App specs have no SwiftPM equivalent; keep the demo app in an Xcode project.",
+      "severity" : "warning",
+      "subject" : "Tally.appspecs"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_PRESERVE_PATHS_IGNORED",
+      "message" : "preserve_paths only keeps files in the Pods checkout; nothing is staged for them",
+      "remediation" : "Copy any preserved files that the build really needs into the staged package by hand.",
+      "severity" : "warning",
+      "subject" : "Tally.preserve_paths"
+    },
+    {
+      "code" : "W_TEST_SPECS_IGNORED",
+      "message" : "test specs are not converted; only the library module is staged",
+      "remediation" : "Port test specs to a SwiftPM testTarget by hand if you need them.",
+      "severity" : "warning",
+      "subject" : "Tally.testspecs"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Tally",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Tally",
+    "name" : "Tally",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Tally.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Tally"
+  ],
+  "sources" : [
+    "Sources/Tally.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Tally",
+    "product" : "Tally",
+    "target" : "Tally",
+    "targetPath" : "Sources/Tally"
+  }
+}

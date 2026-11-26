@@ -1,0 +1,5 @@
+Package.swift
+Sources/Atlas/Sources/Core/Core.swift
+Sources/Atlas/Sources/Geo/Geo.swift
+Sources/Atlas/Sources/Maps/Maps.swift
+Sources/Atlas/Sources/Routing/Routing.swift

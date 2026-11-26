@@ -1,0 +1,154 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_DEFAULT_ALL_SUBSPECS",
+      "message" : "no default_subspecs; all top-level subspecs are selected",
+      "remediation" : "No default_subspecs: CocoaPods installs all subspecs. Add default_subspecs or request subspecs explicitly to narrow.",
+      "severity" : "warning",
+      "subject" : "Cadence"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_STATIC_FRAMEWORK_IGNORED",
+      "message" : "static_framework is not carried over",
+      "remediation" : "Linkage is chosen by the consuming project; SwiftPM's automatic library type is used.",
+      "severity" : "warning",
+      "subject" : "Cadence.static_framework"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+        "Foundation"
+      ],
+      "libraries" : [
+        "z"
+      ],
+      "name" : "Cadence",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Cadence/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+        "AVFoundation"
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Cadence/Audio",
+      "parent" : "Cadence",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Audio/*.swift"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Cadence/Timing",
+      "parent" : "Cadence",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Timing/*.swift"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Cadence",
+    "name" : "Cadence",
+    "platforms" : {
+      "ios" : "14.0",
+      "osx" : "11.0",
+      "tvos" : "15",
+      "visionos" : "1.0",
+      "watchos" : "7.0"
+    },
+    "version" : "3.0.0"
+  },
+  "podspecFile" : "Cadence.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Cadence",
+    "Cadence/Audio",
+    "Cadence/Timing"
+  ],
+  "sources" : [
+    "Sources/Audio/Player.swift",
+    "Sources/Cadence/Cadence.swift",
+    "Sources/Timing/Metronome.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+      "AVFoundation",
+      "Foundation"
+    ],
+    "linkedLibraries" : [
+      "z"
+    ],
+    "name" : "Cadence",
+    "product" : "Cadence",
+    "target" : "Cadence",
+    "targetPath" : "Sources/Cadence"
+  }
+}

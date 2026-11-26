@@ -1,0 +1,36 @@
+{
+  "name": "Vista",
+  "version": "1.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 25-blocked-platform-overrides.",
+  "homepage": "https://example.invalid/vista",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.0.0"
+  },
+  "platforms": {
+    "ios": "15.0",
+    "osx": "12.0"
+  },
+  "source_files": "Sources/*.swift",
+  "ios": {
+    "frameworks": "UIKit"
+  },
+  "osx": {
+    "frameworks": "AppKit"
+  },
+  "subspecs": [
+    {
+      "name": "Widgets",
+      "source_files": "Widgets/*.swift",
+      "platforms": {
+        "ios": "17.0"
+      }
+    }
+  ]
+}

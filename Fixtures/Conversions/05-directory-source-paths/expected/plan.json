@@ -1,0 +1,148 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_SOURCE_DIRECTORY_EXPANDED",
+      "message" : "'Sources/Relay' selects only its own top-level source files, as in CocoaPods; list subdirectories separately",
+      "remediation" : "A directory in source_files means its own top-level source files (CocoaPods' rule). Add 'Dir/**/*.swift' if subdirectories must be included.",
+      "severity" : "warning",
+      "subject" : "Relay/Core.source_files"
+    },
+    {
+      "code" : "W_SOURCE_DIRECTORY_EXPANDED",
+      "message" : "'Sources/Relay/Plugins' selects only its own top-level source files, as in CocoaPods; list subdirectories separately",
+      "remediation" : "A directory in source_files means its own top-level source files (CocoaPods' rule). Add 'Dir/**/*.swift' if subdirectories must be included.",
+      "severity" : "warning",
+      "subject" : "Relay/Core.source_files"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Relay",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+        "Relay/Core"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Relay/Combine",
+      "parent" : "Relay",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/RelayCombine/"
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Relay/Core",
+      "parent" : "Relay",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Relay/",
+        "Sources/Relay/Plugins/"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Relay",
+    "name" : "Relay",
+    "platforms" : {
+      "ios" : "13.0"
+    },
+    "version" : "4.2.0"
+  },
+  "podspecFile" : "Relay.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Relay",
+    "Relay/Core"
+  ],
+  "sources" : [
+    "Sources/Relay/Plugins/Logger.swift",
+    "Sources/Relay/Relay.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Relay",
+    "product" : "Relay",
+    "target" : "Relay",
+    "targetPath" : "Sources/Relay"
+  }
+}

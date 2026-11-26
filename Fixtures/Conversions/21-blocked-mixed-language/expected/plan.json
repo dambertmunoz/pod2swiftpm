@@ -1,0 +1,100 @@
+{
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_MIXED_LANGUAGE",
+      "message" : "'Sources/Legacy/FUSBridge.h' is not Swift",
+      "remediation" : "Only .swift files are accepted. Remove ObjC/C/C++ files from source_files or keep this pod on CocoaPods.",
+      "severity" : "blocker",
+      "subject" : "Fusion.source_files"
+    },
+    {
+      "code" : "E_MIXED_LANGUAGE",
+      "message" : "'Sources/Legacy/FUSBridge.m' is not Swift",
+      "remediation" : "Only .swift files are accepted. Remove ObjC/C/C++ files from source_files or keep this pod on CocoaPods.",
+      "severity" : "blocker",
+      "subject" : "Fusion.source_files"
+    },
+    {
+      "code" : "E_OBJC_HEADERS",
+      "message" : "attribute 'public_header_files' is not supported",
+      "remediation" : "Header/module-map attributes imply ObjC/C/C++ content. This tool is Swift-only; migrate this pod by hand.",
+      "severity" : "blocker",
+      "subject" : "Fusion.public_header_files"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Fusion",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/**/*.{h,m,swift}"
+      ]
+    }
+  ],
+  "limits" : {
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 200,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Fusion",
+    "name" : "Fusion",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Fusion.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Fusion"
+  ],
+  "sources" : [
+    "Sources/Fusion.swift"
+  ],
+  "status" : "blocked",
+  "swiftPackage" : {
+    "linkedFrameworks" : [
+
+    ],
+    "linkedLibraries" : [
+
+    ],
+    "name" : "Fusion",
+    "product" : "Fusion",
+    "target" : "Fusion",
+    "targetPath" : "Sources/Fusion"
+  }
+}
