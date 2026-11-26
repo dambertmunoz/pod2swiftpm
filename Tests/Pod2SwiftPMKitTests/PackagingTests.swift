@@ -190,7 +190,14 @@ final class PackagingTests: XCTestCase {
         XCTAssertEqual(privateOnly.status, "ok", "a private header stays in place: \(privateOnly.diagnostics)")
         XCTAssertTrue(mainTarget(privateOnly)?.cSettings.contains { $0.kind == "headerSearchPath" && $0.name == "B" } == true)
 
-        let headersOnly = try s.plan(spec: spec(["source_files": ["Kit.swift", "A/Thing.h"]]))
+        // A Swift pod's umbrella header is dropped; SwiftPM exposes the Swift module itself.
+        let umbrella = try s.plan(spec: spec(["source_files": ["Kit.swift", "A/Thing.h"]]))
+        XCTAssertEqual(umbrella.status, "ok", "\(umbrella.diagnostics)")
+        XCTAssertEqual(diagnostics(umbrella, "W_HEADERS_DROPPED").count, 1)
+        XCTAssertEqual(umbrella.sources, ["Kit.swift"])
+        XCTAssertFalse(umbrella.layout.contains { $0.to.contains("Thing.h") })
+
+        let headersOnly = try s.plan(spec: spec(["source_files": ["A/Thing.h"]]))
         XCTAssertEqual(codes(headersOnly), ["E_NO_SOURCES"])
     }
 

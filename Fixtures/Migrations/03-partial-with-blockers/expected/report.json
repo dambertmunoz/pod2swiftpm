@@ -1,0 +1,216 @@
+{
+  "appTargets" : [
+    "ShopApp"
+  ],
+  "buildOrder" : [
+    "Fine"
+  ],
+  "cocoapodsVersion" : "1.16.2",
+  "diagnostics" : [
+
+  ],
+  "mode" : "dry-run",
+  "nextSteps" : [
+    "Export the Ruby podspecs once (after reviewing them; this runs Ruby): mkdir -p podspecs && pod ipc spec repos/company-specs/Payments/4.1.0/Payments.podspec > podspecs/Payments.podspec.json. Then add --podspec-dir podspecs.",
+    "E_PODSPEC_NOT_FOUND blocks Ghost. Fix each pod (see its diagnostics) or keep it on CocoaPods: Run `pod install` (or `pod repo update`) so CocoaPods has the podspec locally, or put <Pod>.podspec.json in a folder passed with --podspec-dir.",
+    "E_VENDORED_BINARY blocks LegacyAds. Fix each pod (see its diagnostics) or keep it on CocoaPods: Only .xcframework directories become binary targets. Wrap a .framework or .a with `xcodebuild -create-xcframework` and point vendored_frameworks at the result.",
+    "These pods wait for the blocked pods they need: Stories (needs LegacyAds).",
+    "Optional: 1 converted pod(s) have a public repository (swiftPMCandidate in --json). Where one already ships a Package.swift, prefer it: add the pod to a --map file and re-run.",
+    "Stage what converts now (blocked pods stay on CocoaPods): pod2swiftpm migrate --project project --spec-repos repos --out project/SwiftPackages --allow-partial"
+  ],
+  "platforms" : {
+    "ios" : "15.0"
+  },
+  "pods" : [
+    {
+      "action" : "convert",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "W_SPEC_CHECKSUM_MISMATCH",
+          "message" : "the podspec found differs from the one CocoaPods installed (SPEC CHECKSUMS)",
+          "remediation" : "The podspec on disk differs from the one CocoaPods installed: run `pod repo update` and `pod install`, or pass the right JSON with --podspec-dir.",
+          "severity" : "warning",
+          "subject" : "Fine"
+        }
+      ],
+      "direct" : true,
+      "name" : "Fine",
+      "package" : {
+        "directory" : "Fine",
+        "hasResources" : false,
+        "modules" : [
+          "Fine"
+        ],
+        "platforms" : {
+          "ios" : "15.0"
+        },
+        "product" : "Fine"
+      },
+      "source" : {
+        "kind" : "trunk",
+        "podspec" : "repos/trunk/Specs/5/9/9/Fine/1.0.0/Fine.podspec.json",
+        "sourceRoot" : "Pods/Fine"
+      },
+      "specs" : [
+        "Fine"
+      ],
+      "swiftPMCandidate" : "https://example.invalid/fine.git",
+      "version" : "1.0.0"
+    },
+    {
+      "action" : "blocked",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "E_PODSPEC_NOT_FOUND",
+          "message" : "no JSON podspec for Ghost 0.1.0 was found",
+          "remediation" : "Run `pod install` (or `pod repo update`) so CocoaPods has the podspec locally, or put <Pod>.podspec.json in a folder passed with --podspec-dir.",
+          "severity" : "blocker",
+          "subject" : "Ghost"
+        }
+      ],
+      "direct" : true,
+      "name" : "Ghost",
+      "reason" : "E_PODSPEC_NOT_FOUND Ghost: no JSON podspec for Ghost 0.1.0 was found",
+      "source" : {
+        "kind" : "trunk",
+        "sourceRoot" : "Pods/Ghost"
+      },
+      "specs" : [
+        "Ghost"
+      ],
+      "version" : "0.1.0"
+    },
+    {
+      "action" : "blocked",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "E_NO_SOURCES",
+          "message" : "header files without any compiled C-family file cannot form a SwiftPM target",
+          "remediation" : "Select at least one spec whose patterns match Swift or C-family sources, or an .xcframework.",
+          "severity" : "blocker",
+          "subject" : "source_files"
+        },
+        {
+          "code" : "E_VENDORED_BINARY",
+          "message" : "attribute 'vendored_libraries' is not supported",
+          "remediation" : "Only .xcframework directories become binary targets. Wrap a .framework or .a with `xcodebuild -create-xcframework` and point vendored_frameworks at the result.",
+          "severity" : "blocker",
+          "subject" : "LegacyAds.vendored_libraries"
+        }
+      ],
+      "direct" : false,
+      "name" : "LegacyAds",
+      "reason" : "E_VENDORED_BINARY LegacyAds.vendored_libraries: attribute 'vendored_libraries' is not supported",
+      "source" : {
+        "kind" : "trunk",
+        "podspec" : "repos/trunk/Specs/9/e/6/LegacyAds/3.2.1/LegacyAds.podspec.json",
+        "sourceRoot" : "Pods/LegacyAds"
+      },
+      "specs" : [
+        "LegacyAds"
+      ],
+      "version" : "3.2.1"
+    },
+    {
+      "action" : "blocked",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "E_PODSPEC_RUBY",
+          "message" : "only a Ruby podspec exists (repos/company-specs/Payments/4.1.0/Payments.podspec); the tool never runs Ruby",
+          "remediation" : "Review the Ruby podspec, export it once with `pod ipc spec <file> > podspecs/<Pod>.podspec.json`, and pass --podspec-dir podspecs. The tool never runs Ruby.",
+          "severity" : "blocker",
+          "subject" : "Payments"
+        }
+      ],
+      "direct" : true,
+      "name" : "Payments",
+      "reason" : "E_PODSPEC_RUBY Payments: only a Ruby podspec exists (repos/company-specs/Payments/4.1.0/Payments.podspec); the tool never runs Ruby",
+      "source" : {
+        "kind" : "spec-repo",
+        "podspec" : "repos/company-specs/Payments/4.1.0/Payments.podspec",
+        "sourceRoot" : "Pods/Payments"
+      },
+      "specs" : [
+        "Payments"
+      ],
+      "version" : "4.1.0"
+    },
+    {
+      "action" : "blocked",
+      "blockedBy" : [
+        "LegacyAds"
+      ],
+      "dependsOn" : [
+        "LegacyAds"
+      ],
+      "diagnostics" : [
+        {
+          "code" : "E_DEPENDENCY_BLOCKED",
+          "message" : "needs LegacyAds, which cannot be converted",
+          "remediation" : "Fix the pod it needs first, map that pod to an existing Swift package with --map, or keep both on CocoaPods for now.",
+          "severity" : "blocker",
+          "subject" : "Stories"
+        }
+      ],
+      "direct" : true,
+      "name" : "Stories",
+      "reason" : "needs LegacyAds, which cannot be converted",
+      "source" : {
+        "kind" : "trunk",
+        "podspec" : "repos/trunk/Specs/c/b/b/Stories/2.0.0/Stories.podspec.json",
+        "sourceRoot" : "Pods/Stories"
+      },
+      "specs" : [
+        "Stories"
+      ],
+      "swiftPMCandidate" : "https://example.invalid/stories.git",
+      "version" : "2.0.0"
+    }
+  ],
+  "schema" : "pod2swiftpm.migration/1",
+  "status" : "partial",
+  "summary" : {
+    "blocked" : 4,
+    "convert" : 1,
+    "map" : 0,
+    "pods" : 5,
+    "skip" : 0
+  },
+  "umbrella" : {
+    "directory" : "AppDependencies",
+    "modules" : [
+      "Fine"
+    ],
+    "name" : "AppDependencies",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "products" : [
+      "Fine (Fine)"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "LegacyAds",
+  "version": "3.2.1",
+  "summary": "A static library pod (synthetic fixture).",
+  "homepage": "https://example.invalid/legacyads",
+  "license": "Proprietary",
+  "authors": {"Fixture": "fixture@example.invalid"},
+  "source": {"http": "https://example.invalid/legacyads-3.2.1.zip"},
+  "platforms": {"ios": "12.0"},
+  "source_files": "Lib/*.h",
+  "vendored_libraries": "Lib/libLegacyAds.a"
+}

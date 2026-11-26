@@ -1,0 +1,6 @@
+AppDependencies/Package.swift
+AppDependencies/Sources/AppDependencies/AppDependencies.swift
+Fine/Package.swift
+Fine/Sources/Fine/Sources/Fine.swift
+MIGRATION.md
+migration.json

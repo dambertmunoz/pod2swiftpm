@@ -1,0 +1,33 @@
+PODS:
+  - Fine (1.0.0)
+  - Ghost (0.1.0)
+  - LegacyAds (3.2.1)
+  - Payments (4.1.0)
+  - Stories (2.0.0):
+    - LegacyAds (~> 3.2)
+
+DEPENDENCIES:
+  - Fine
+  - Ghost
+  - Payments (~> 4.1)
+  - Stories (~> 2.0)
+
+SPEC REPOS:
+  https://example.invalid/company/specs.git:
+    - Payments
+  trunk:
+    - Fine
+    - Ghost
+    - LegacyAds
+    - Stories
+
+SPEC CHECKSUMS:
+  Fine: 0123456789abcdef0123456789abcdef01234567
+  Ghost: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  LegacyAds: f91f61577edd367acf717970b7055ad1bc2b1dc7
+  Payments: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  Stories: 79422d18b1e7ab319e1114f2702c90f89871b463
+
+PODFILE CHECKSUM: 0000000000000000000000000000000000000000
+
+COCOAPODS: 1.16.2

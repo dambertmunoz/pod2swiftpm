@@ -1,0 +1,12 @@
+{
+  "name": "Glide",
+  "version": "2.1.0",
+  "summary": "Easing curves (synthetic fixture).",
+  "homepage": "https://example.invalid/glide",
+  "license": "MIT",
+  "authors": {"Fixture": "fixture@example.invalid"},
+  "source": {"git": "https://example.invalid/glide.git", "tag": "2.1.0"},
+  "platforms": {"ios": "13.0", "osx": "10.15"},
+  "swift_versions": ["5.0"],
+  "source_files": "Sources/Glide/**/*.swift"
+}

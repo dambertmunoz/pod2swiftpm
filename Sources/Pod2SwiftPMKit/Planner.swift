@@ -31,6 +31,83 @@ public enum Planner {
         return data
     }
 
+    /// A podspec without `platforms` builds for whatever the app targets; one that names a
+    /// platform without a version (`"ios": null`) uses the app's deployment target there.
+    static func applyFallbackPlatforms(_ spec: [String: Any], _ fallback: [String: String], sink: DiagnosticSink) -> [String: Any] {
+        var d = spec
+        guard let declared = d["platforms"] else {
+            d["platforms"] = fallback
+            sink.warning("W_PLATFORM_FROM_PROJECT", "platforms",
+                         "the podspec declares no platform; the project's \(fallback.keys.sorted().joined(separator: ", ")) deployment targets are used")
+            return d
+        }
+        guard var p = declared as? [String: Any] else { return d }
+        for key in p.keys.sorted() where !(p[key] is String) {
+            guard let canonical = PlatformMap.canonical(key), let v = fallback[canonical] else { continue }
+            p[key] = v
+            sink.warning("W_PLATFORM_FROM_PROJECT", "platforms.\(canonical)",
+                         "the podspec names \(canonical) without a version; the project's \(v) is used")
+        }
+        d["platforms"] = p
+        return d
+    }
+
+    /// Keeps only the app's platforms (when the pod supports at least one of them), in the root
+    /// and in every subspec's `platforms`.
+    static func narrowPlatforms(_ spec: [String: Any], to keep: Set<String>, sink: DiagnosticSink) -> [String: Any] {
+        guard let declared = spec["platforms"] as? [String: Any] else { return spec }
+        let kept = declared.filter { PlatformMap.canonical($0.key).map(keep.contains) ?? false }
+        guard !kept.isEmpty, kept.count < declared.count else { return spec }
+        let dropped = declared.keys.filter { kept[$0] == nil }.compactMap { PlatformMap.canonical($0) }.sorted()
+        sink.warning("W_PLATFORMS_NARROWED", "platforms",
+                     "the app does not build for \(dropped.joined(separator: ", ")); the package only targets \(kept.keys.compactMap { PlatformMap.canonical($0) }.sorted().joined(separator: ", "))")
+        let droppedKeys = Set(SpecParser.platformKeys.filter { PlatformMap.canonical($0).map { !keep.contains($0) } ?? false })
+        func strip(_ d: [String: Any], root: Bool) -> [String: Any] {
+            var d = d
+            for key in droppedKeys { d.removeValue(forKey: key) }   // blocks for platforms the app never builds
+            if root {
+                d["platforms"] = kept
+            } else if let p = d["platforms"] as? [String: Any] {
+                let filtered = p.filter { PlatformMap.canonical($0.key).map(keep.contains) ?? true }
+                d["platforms"] = filtered.isEmpty ? nil : filtered
+            }
+            if let subs = d["subspecs"] as? [Any] {
+                d["subspecs"] = subs.map { ($0 as? [String: Any]).map { strip($0, root: false) } ?? $0 }
+            }
+            return d
+        }
+        return strip(spec, root: true)
+    }
+
+    /// `user_target_xcconfig` changes the app target, which a package cannot do; `migrate`
+    /// turns it into a warning that names each setting to add by hand.
+    static func adviseUserTargetSettings(_ spec: [String: Any], path: String, sink: DiagnosticSink) -> [String: Any] {
+        var d = spec
+        if let settings = d.removeValue(forKey: "user_target_xcconfig") {
+            let pairs = (settings as? [String: Any] ?? [:]).keys.sorted().map { key -> String in
+                let value = (settings as? [String: Any])?[key] as? String ?? ""
+                return "\(PathRules.printableToken(key)) = \(PathRules.printable(value.replacingOccurrences(of: " ", with: "_")))"
+            }
+            sink.warning("W_APP_TARGET_SETTINGS", "\(path).user_target_xcconfig",
+                         "the pod asks the app target for these build settings: \(pairs.joined(separator: "; "))")
+        }
+        for key in SpecParser.platformKeys {
+            if var block = d[key] as? [String: Any], let settings = block.removeValue(forKey: "user_target_xcconfig") {
+                let keys = (settings as? [String: Any] ?? [:]).keys.sorted().map(PathRules.printableToken)
+                sink.warning("W_APP_TARGET_SETTINGS", "\(path).\(key).user_target_xcconfig",
+                             "the pod asks the app target for these build settings on \(key): \(keys.joined(separator: ", "))")
+                d[key] = block
+            }
+        }
+        if let subs = d["subspecs"] as? [Any] {
+            d["subspecs"] = subs.map { s -> Any in
+                guard let sd = s as? [String: Any] else { return s }
+                return adviseUserTargetSettings(sd, path: "\(path)/\((sd["name"] as? String).map(PathRules.printableToken) ?? "subspec")", sink: sink)
+            }
+        }
+        return d
+    }
+
     static func reviewPatterns(_ patterns: [String]) -> [String] {
         patterns.map { pattern in
             if case .success = PathRules.compile(pattern) { return pattern }
@@ -46,13 +123,22 @@ public enum Planner {
             throw Pod2SwiftPMError.input("source root is not a directory: \(o.sourceRoot)")
         }
         let specData = try readCapped(o.podspecPath, cap: Limits.maxSpecBytes, what: "podspec")
-        guard let dict = (try? JSONSerialization.jsonObject(with: specData)) as? [String: Any] else {
+        guard var dict = (try? JSONSerialization.jsonObject(with: specData)) as? [String: Any] else {
             throw Pod2SwiftPMError.input("podspec is not a JSON object (only JSON podspecs are read; Ruby is never evaluated)")
+        }
+        if !o.fallbackPlatforms.isEmpty {
+            dict = applyFallbackPlatforms(dict, o.fallbackPlatforms, sink: sink)
+        }
+        if !o.projectPlatforms.isEmpty {
+            dict = narrowPlatforms(dict, to: o.projectPlatforms, sink: sink)
+        }
+        if o.userTargetSettingsAsAdvice {
+            dict = adviseUserTargetSettings(dict, path: (dict["name"] as? String) ?? "pod", sink: sink)
         }
         let basename = URL(fileURLWithPath: o.podspecPath).lastPathComponent
         let specName = PathRules.isSafeToken(basename) ? basename : "podspec.json"
         let limits = Plan.LimitInfo(maxFiles: o.maxFiles, maxFileBytes: Limits.maxFileBytes, maxTotalBytes: Limits.maxTotalBytes,
-                                    maxBinaryFiles: Limits.maxBinaryFiles, maxBinaryTotalBytes: Limits.maxBinaryTotalBytes)
+                                    maxBinaryFiles: o.maxBinaryFiles, maxBinaryTotalBytes: Limits.maxBinaryTotalBytes)
 
         var built = Built()
         func finish(pod: ParsedPod?, selected: Set<String>, consumers: [Plan.Consumer]) -> PlanResult {
@@ -127,7 +213,9 @@ public enum Planner {
             requests = ConsumerParser.parse(try readCapped(cp, cap: Limits.maxSpecBytes, what: "consumers file"), sink: sink)
         }
         var dependencyMap: [String: DependencyMapEntry] = [:]
-        if let mp = o.dependencyMapPath {
+        if let entries = o.dependencyMapEntries {
+            dependencyMap = entries
+        } else if let mp = o.dependencyMapPath {
             dependencyMap = DependencyMap.parse(try readCapped(mp, cap: Limits.maxSpecBytes, what: "dependency map"), sink: sink)
         }
 
@@ -235,7 +323,7 @@ public enum Planner {
         let selectionBlocked = sink.items.contains { $0.code == "E_EXPLICIT_ROOT_CONTENT" }
         if selectionUsable && !selected.isEmpty && !selectionBlocked {
             let tree = SourceTree(root: root, maxVisited: o.maxVisited)
-            let collector = Collector(pod: pod, tree: tree, sink: sink)
+            let collector = Collector(pod: pod, tree: tree, sink: sink, missingIsWarning: o.lenientMissingPaths)
             let activated = final.activated.sorted()
             let collection = collector.collect(activated)
             if tree.capExceeded {
@@ -330,6 +418,9 @@ struct PackageBuilder {
                             sink.warning("W_DEPENDENCY_RULE_FROM_MAP", subject,
                                          "podspec asks for \(dep.requirements.map(PathRules.printableToken).joined(separator: ", ")); the map's \(rule.kind) \(rule.value) is used")
                         }
+                    } else if let locked = entry.fallback {
+                        // migrate: the version CocoaPods resolved, the same for every pod of this package.
+                        requirement = locked
                     } else {
                         switch DependencyMap.translate(dep.requirements) {
                         case .success(let r): requirement = r
@@ -361,18 +452,38 @@ struct PackageBuilder {
                          "\(group.count) different packages share the identity '\(identity)'; set 'package' in the map or use one url")
         }
 
+        // Headers only make a C-family target together with compiled C-family files. A Swift
+        // pod's umbrella header is not needed: SwiftPM exposes the Swift module to Objective-C.
+        let headers = hasClang ? c.headers : [:]
         if !c.headers.isEmpty && !hasClang {
-            sink.blocker("E_NO_SOURCES", "source_files",
-                         "header files without any compiled C-family file cannot form a SwiftPM target")
+            if hasSwift {
+                sink.warning("W_HEADERS_DROPPED", "source_files",
+                             "\(c.headers.count) header file(s) next to Swift code are not staged: \(c.headers.keys.sorted().prefix(3).joined(separator: ", "))\(c.headers.count > 3 ? ", ..." : "")")
+            } else {
+                sink.blocker("E_NO_SOURCES", "source_files",
+                             "header files without any compiled C-family file cannot form a SwiftPM target")
+            }
         }
-        if !hasSwift && !hasClang && c.binaries.isEmpty {
-            sink.blocker("E_NO_SOURCES", "source_files", "selected specs contribute no sources and no xcframework")
+        if !hasSwift && !hasClang && c.binaries.isEmpty && productDeps.isEmpty {
+            if c.headers.isEmpty {   // otherwise already reported just above
+                sink.blocker("E_NO_SOURCES", "source_files", "selected specs contribute no sources and no xcframework")
+            }
             return built
+        }
+        // requires_arc: false (or a file list) only matters for Objective-C files.
+        if let arcSubject = memberNodes.compactMap({ $0.arcDisabledFor }).sorted().first {
+            let objc = c.clang.keys.filter { ["m", "mm"].contains(URL(fileURLWithPath: $0).pathExtension.lowercased()) }
+            if objc.isEmpty {
+                sink.warning("W_REQUIRES_ARC_IGNORED", arcSubject, "requires_arc only affects Objective-C files, and the pod compiles none")
+            } else {
+                sink.blocker("E_SPEC_UNSUPPORTED_ATTRIBUTE", arcSubject,
+                             "only requires_arc: true is supported; SwiftPM compiles every Objective-C file with ARC")
+            }
         }
 
         // A mixed module cannot be split when Objective-C imports the generated Swift header.
         if hasSwift && hasClang {
-            for rel in (Array(c.clang.keys) + Array(c.headers.keys)).sorted() {
+            for rel in (Array(c.clang.keys) + Array(headers.keys)).sorted() {
                 guard let data = try? Planner.readCapped(root.appendingPathComponent(rel).path,
                                                          cap: Int(Limits.maxFileBytes), what: "source") else { continue }
                 if String(decoding: data, as: UTF8.self).contains("-Swift.h") {
@@ -397,6 +508,14 @@ struct PackageBuilder {
                 sink.warning("W_PLATFORM_NARROWED", "\(n.name).platforms",
                              "the subspec omits \(missing.joined(separator: ", ")); SwiftPM cannot stop consumers on those platforms")
             }
+        }
+        for (k, v) in options.minimumPlatforms.sorted(by: { $0.key < $1.key })
+        where platforms[k] != nil && PlatformMap.isNewer(v, than: platforms[k] ?? "0") {
+            platforms[k] = v
+        }
+        for (k, v) in options.dependencyPlatforms.sorted(by: { $0.key < $1.key })
+        where PlatformMap.isNewer(v, than: platforms[k] ?? "0") {
+            platforms[k] = v
         }
 
         // Settings collected from every member (inherited attributes).
@@ -451,18 +570,37 @@ struct PackageBuilder {
             if !publicHeaders.isEmpty { t.publicHeadersPath = "include" }
             t.dependencies = binaryDeps + productDeps
             // CocoaPods lets any file `#import "Header.h"` by name; SwiftPM needs search paths.
-            var searchPaths = Set(publicHeaders.map { "include/" + $0.includePrefix })
-            for h in c.headers.values where !h.isPublic {
+            var searchPaths = Set(publicHeaders.map { $0.includePrefix.isEmpty ? "include" : "include/" + $0.includePrefix })
+            for h in headers.values where !h.isPublic {
                 searchPaths.insert(h.entry.rel.split(separator: "/").dropLast().joined(separator: "/"))
             }
-            let paths = searchPaths.filter { !$0.isEmpty }.sorted().map {
+            var paths = searchPaths.filter { !$0.isEmpty }.sorted().map {
                 Plan.Setting(kind: "headerSearchPath", name: $0, value: nil, platforms: nil, configuration: nil)
+            }
+            // HEADER_SEARCH_PATHS under $(PODS_TARGET_SRCROOT): files keep their relative paths.
+            var seenPaths = Set(paths.map { $0.name })
+            for item in memberNodes.flatMap({ $0.headerSearchPaths })
+                .sorted(by: { ($0.name, $0.platform ?? "", $0.configuration ?? "") < ($1.name, $1.platform ?? "", $1.configuration ?? "") }) {
+                let name = item.name.isEmpty ? "." : item.name
+                let key = name + "|" + (item.platform ?? "") + "|" + (item.configuration ?? "")
+                if item.platform == nil && item.configuration == nil {
+                    guard seenPaths.insert(name).inserted else { continue }
+                } else if seenPaths.contains(name) || !seenPaths.insert(key).inserted {
+                    continue
+                }
+                paths.append(.init(kind: "headerSearchPath", name: name, value: nil, platforms: settingPlatforms(item.platform),
+                                   configuration: item.configuration))
             }
             t.cSettings = cDefines + paths
             if c.hasCxx { t.cxxSettings = cDefines + paths }
             clangTarget = t
-        } else if !cDefines.isEmpty {
-            sink.warning("W_SETTING_UNUSED", "cDefines", "C preprocessor definitions are dropped: the package has no C-family files")
+        } else {
+            if !cDefines.isEmpty {
+                sink.warning("W_SETTING_UNUSED", "cDefines", "C preprocessor definitions are dropped: the package has no C-family files")
+            }
+            if memberNodes.contains(where: { !$0.headerSearchPaths.isEmpty }) {
+                sink.warning("W_SETTING_UNUSED", "HEADER_SEARCH_PATHS", "header search paths are dropped: the package has no C-family files")
+            }
         }
         if !hasSwift && !swiftDefines.isEmpty && !needsWrapper {
             sink.warning("W_SETTING_UNUSED", "swiftDefines", "Swift compilation conditions are dropped: the package has no Swift files")
@@ -471,11 +609,22 @@ struct PackageBuilder {
         if needsWrapper {
             var t = emptyTarget(wrapperName, "swift", "Sources/\(wrapperName)")
             t.dependencies = binaryDeps + productDeps
-            t.exportedModules = c.binaries.map { $0.name }
             t.swiftSettings = swiftDefines
+            if c.binaries.isEmpty {
+                // A pod made only of dependencies (an umbrella pod): re-export what it brings.
+                t.exportedModules = Array(Set(productDeps.compactMap { $0.product }.filter(PathRules.isIdentifier))).sorted()
+                if t.exportedModules.isEmpty {
+                    sink.blocker("E_NO_SOURCES", "source_files", "selected specs contribute no sources, and their dependencies' products are not module names")
+                    return built
+                }
+                sink.warning("W_DEPENDENCY_WRAPPER", wrapperName,
+                             "the pod has no files of its own; a small Swift target re-exports its dependencies")
+            } else {
+                t.exportedModules = c.binaries.map { $0.name }
+                sink.warning("W_BINARY_WRAPPER", wrapperName,
+                             "a small Swift target re-exports the xcframework(s) so the package can carry resources, links or dependencies")
+            }
             wrapper = t
-            sink.warning("W_BINARY_WRAPPER", wrapperName,
-                         "a small Swift target re-exports the xcframework(s) so the package can carry resources, links or dependencies")
         }
         let topName = swiftTarget?.name ?? clangTarget?.name ?? wrapper?.name
         // Linker settings and resources live on the target the product exposes.
@@ -485,9 +634,32 @@ struct PackageBuilder {
         if var t = wrapper { if t.name == owner { t.linkerSettings = linker }; wrapper = t }
         let ownerPath = owner.map { "Sources/\($0)" }
 
-        // Resources: rules, overlaps and bundle collisions.
+        // Resources: bundle collisions (identical files are staged once), overlaps and rules.
+        let allResourceItems = c.resources.sorted { $0.rel < $1.rel }
+        var bundlePaths: [String: String] = [:]
+        var dropped = Set<String>()
+        for item in allResourceItems {
+            var duplicateOf: String?
+            for bp in item.bundlePaths {
+                let key = bp.lowercased()
+                if let previous = bundlePaths[key], previous != item.rel {
+                    if let prev = allResourceItems.first(where: { $0.rel == previous }), sameSingleFile(prev, item) {
+                        duplicateOf = previous
+                    } else {
+                        sink.blocker("E_RESOURCE_COLLISION", item.rel,
+                                     "'\(PathRules.printable(bp))' would collide with '\(previous)' in the SwiftPM bundle")
+                    }
+                } else {
+                    bundlePaths[key] = item.rel
+                }
+            }
+            if let previous = duplicateOf {
+                dropped.insert(item.rel)
+                sink.warning("W_RESOURCE_DEDUPED", item.rel, "identical to '\(previous)'; Bundle.module gets one copy")
+            }
+        }
+        let resourceItems = allResourceItems.filter { !dropped.contains($0.rel) }
         var rules: [Plan.ResourceRule] = []
-        let resourceItems = c.resources.sorted { $0.rel < $1.rel }
         var seenRel = Set<String>()
         for item in resourceItems {
             if !seenRel.insert(item.rel).inserted { continue }
@@ -496,18 +668,6 @@ struct PackageBuilder {
                 continue
             }
             rules.append(.init(rule: item.rule, path: item.rel))
-        }
-        var bundlePaths: [String: String] = [:]
-        for item in resourceItems {
-            for bp in item.bundlePaths {
-                let key = bp.lowercased()
-                if let previous = bundlePaths[key], previous != item.rel {
-                    sink.blocker("E_RESOURCE_COLLISION", item.rel,
-                                 "'\(PathRules.printable(bp))' would collide with '\(previous)' in the SwiftPM bundle")
-                } else {
-                    bundlePaths[key] = item.rel
-                }
-            }
         }
         if let loc = chooseDefaultLocalization(c.localizations) {
             sink.warning("W_DEFAULT_LOCALIZATION", "resources", "defaultLocalization set to '\(loc)' for the localized resources; review it")
@@ -534,7 +694,7 @@ struct PackageBuilder {
         for f in c.swift.values { stage(f, to: "Sources/\(swiftName)/\(f.rel)") }
         for f in c.clang.values { stage(f, to: "Sources/\(clangName)/\(f.rel)") }
         var includeSeen: [String: String] = [:]
-        for h in c.headers.values.sorted(by: { $0.entry.rel < $1.entry.rel }) {
+        for h in headers.values.sorted(by: { $0.entry.rel < $1.entry.rel }) {
             if h.isPublic {
                 let key = h.includePath.lowercased()
                 if let previous = includeSeen[key] {
@@ -561,7 +721,7 @@ struct PackageBuilder {
             layout.append(.init(kind: "generated", from: nil, to: "\(t.path)/\(Planner.exportsFileName)", link: nil))
         }
         layout.sort { ($0.to, $0.from ?? "") < ($1.to, $1.from ?? "") }
-        let compiled = Set(c.swift.keys).union(c.clang.keys).union(c.headers.keys)
+        let compiled = Set(c.swift.keys).union(c.clang.keys).union(headers.keys)
         for rel in built.resources(of: resourceItems) where compiled.contains(rel) {
             sink.blocker("E_SPEC_INVALID", rel, "file is selected as both source and resource")
         }
@@ -589,8 +749,8 @@ struct PackageBuilder {
         if regular.count > options.maxFiles {
             sink.blocker("E_FILE_CAP", "files", "\(regular.count) files exceed the cap of \(options.maxFiles)")
         }
-        if binaryFiles.count > Limits.maxBinaryFiles {
-            sink.blocker("E_FILE_CAP", "vendored_frameworks", "\(binaryFiles.count) xcframework files exceed the cap of \(Limits.maxBinaryFiles)")
+        if binaryFiles.count > options.maxBinaryFiles {
+            sink.blocker("E_FILE_CAP", "vendored_frameworks", "\(binaryFiles.count) xcframework files exceed the cap of \(options.maxBinaryFiles)")
         }
         var total: UInt64 = 0, binaryTotal: UInt64 = 0
         for e in layout where e.kind == "file" {
@@ -612,7 +772,7 @@ struct PackageBuilder {
             sink.blocker("E_FILE_TOO_LARGE", "vendored_frameworks", "xcframeworks exceed \(Limits.maxBinaryTotalBytes) bytes")
         }
 
-        built.sources = (Array(c.swift.keys) + Array(c.clang.keys) + Array(c.headers.keys)).sorted()
+        built.sources = (Array(c.swift.keys) + Array(c.clang.keys) + Array(headers.keys)).sorted()
         built.resources = Array(Set(resourceItems.flatMap { $0.files.map { $0.rel } })).sorted()
         built.binaries = c.binaries.flatMap { $0.files.map { $0.rel } + $0.symlinks.map { $0.rel } }.sorted()
         built.layout = layout
@@ -637,6 +797,17 @@ struct PackageBuilder {
             out.append(d)
         }
         return out
+    }
+
+    /// Two single-file resources with the same bytes (e.g. one PrivacyInfo.xcprivacy shipped by
+    /// two subspecs) can share one place in Bundle.module.
+    func sameSingleFile(_ a: ResourceItem, _ b: ResourceItem) -> Bool {
+        guard !a.isDirectory, !b.isDirectory, a.files.count == 1, b.files.count == 1,
+              a.files[0].size == b.files[0].size, a.files[0].size <= Limits.maxFileBytes,
+              let x = try? Planner.readCapped(root.appendingPathComponent(a.files[0].rel).path, cap: Int(Limits.maxFileBytes), what: "resource"),
+              let y = try? Planner.readCapped(root.appendingPathComponent(b.files[0].rel).path, cap: Int(Limits.maxFileBytes), what: "resource")
+        else { return false }
+        return x == y
     }
 
     func chooseDefaultLocalization(_ locales: Set<String>) -> String? {

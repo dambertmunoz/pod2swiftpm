@@ -1,0 +1,3 @@
+{"dependencies": {
+  "NetLayer": {"url": "https://example.invalid/netlayer-swift.git", "product": "NetLayer"}
+}}

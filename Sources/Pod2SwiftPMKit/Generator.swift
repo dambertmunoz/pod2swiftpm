@@ -76,7 +76,7 @@ public enum Generator {
             let value = s.value.map { ", to: \(swiftLiteral($0))" } ?? ""
             return ".define(\(swiftLiteral(s.name))\(value)\(tail))"
         case ("headerSearchPath", "c"), ("headerSearchPath", "cxx"):
-            try check(isStrictPath(s.name) && s.value == nil, "header search path")
+            try check((s.name == "." || isStrictPath(s.name)) && s.value == nil, "header search path")
             return ".headerSearchPath(\(swiftLiteral(s.name))\(tail))"
         case ("linkedFramework", "linker"):
             try check(PathRules.isIdentifier(s.name), "framework")
@@ -181,8 +181,11 @@ public enum Generator {
                 continue
             }
             try check((t.kind == "swift" || t.kind == "clang") && t.path == "Sources/\(t.name)", "target \(t.name)")
-            try check(t.exportedModules.allSatisfy { targetNames.contains($0) && $0 != t.name } && (t.exportedModules.isEmpty || t.kind == "swift"),
-                      "exported modules")
+            // A target re-exports targets of this package, or products it depends on (a wrapper
+            // for a pod made only of dependencies).
+            try check(t.exportedModules.allSatisfy { m in
+                m != t.name && PathRules.isIdentifier(m) && (targetNames.contains(m) || t.dependencies.contains { $0.product == m })
+            } && (t.exportedModules.isEmpty || t.kind == "swift"), "exported modules")
             try check(t.publicHeadersPath == nil || (t.kind == "clang" && t.publicHeadersPath == "include"), "public headers path")
             try check(t.kind == "clang" || (t.cSettings.isEmpty && t.cxxSettings.isEmpty), "C settings on a Swift target")
             try check(t.kind == "swift" || t.swiftSettings.isEmpty, "Swift settings on a C target")
@@ -379,8 +382,11 @@ public enum Generator {
                 case "symlink":
                     try fm.createSymbolicLink(atPath: dest.path, withDestinationPath: e.link ?? "")
                 default:
-                    let binaries = Set(plan.swiftPackage?.targets.filter { $0.kind == "binary" }.map { $0.name } ?? [])
-                    try Data(try exportsFile(exports[e.to] ?? [], guarded: binaries).utf8).write(to: dest, options: .withoutOverwriting)
+                    // Binaries may exist only on some platforms, and a dependency's module name is
+                    // only assumed from its product: both are imported when available.
+                    let local = Set(plan.swiftPackage?.targets.filter { $0.kind != "binary" }.map { $0.name } ?? [])
+                    let modules = exports[e.to] ?? []
+                    try Data(try exportsFile(modules, guarded: Set(modules).subtracting(local)).utf8).write(to: dest, options: .withoutOverwriting)
                 }
                 staged.append(e.to)
             }

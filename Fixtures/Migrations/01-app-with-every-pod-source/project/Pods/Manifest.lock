@@ -1,0 +1,42 @@
+PODS:
+  - Courier (0.9.0)
+  - Glide (2.1.0)
+  - LocalKit (0.3.0):
+    - Courier
+    - Glide (~> 2.1)
+    - Palette/Core
+  - Palette/Core (1.3.0)
+  - Palette/Themes (1.3.0):
+    - Palette/Core
+
+DEPENDENCIES:
+  - "Courier (from `https://example.invalid/courier.git`, tag `0.9.0`)"
+  - LocalKit (from `LocalPods/LocalKit`)
+  - Palette/Themes (~> 1.3)
+
+SPEC REPOS:
+  trunk:
+    - Glide
+    - Palette
+
+EXTERNAL SOURCES:
+  Courier:
+    :git: https://example.invalid/courier.git
+    :tag: 0.9.0
+  LocalKit:
+    :path: LocalPods/LocalKit
+
+CHECKOUT OPTIONS:
+  Courier:
+    :git: https://example.invalid/courier.git
+    :tag: 0.9.0
+
+SPEC CHECKSUMS:
+  Courier: 1111111111111111111111111111111111111111
+  Glide: 3c9580adcc9da71b5fe2d0757004a6ae5b60360e
+  LocalKit: 2222222222222222222222222222222222222222
+  Palette: 93187fe2a0bb8e6f07bb3f16fc9d003f749ebbff
+
+PODFILE CHECKSUM: 0000000000000000000000000000000000000000
+
+COCOAPODS: 1.16.2

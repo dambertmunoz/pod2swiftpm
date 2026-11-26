@@ -166,8 +166,10 @@ final class SelectionAndSettingsTests: XCTestCase {
         let refused: [[String: Any]] = [
             ["OTHER_SWIFT_FLAGS": "-Xfrontend"],
             ["OTHER_SWIFT_FLAGS": "-DVALUE=1"],                 // Swift conditions take no value
-            ["GCC_PREPROCESSOR_DEFINITIONS": "NAME=\"quoted\""],
+            ["GCC_PREPROCESSOR_DEFINITIONS": "NAME=\"two words\""],
+            ["GCC_PREPROCESSOR_DEFINITIONS": "NAME=$(VERSION)"],
             ["HEADER_SEARCH_PATHS": "include"],
+            ["HEADER_SEARCH_PATHS": "$(PODS_ROOT)/Headers/Public"],
             ["CLANG_ENABLE_OBJC_ARC": "NO"],
             ["CLANG_CXX_LANGUAGE_STANDARD": "c++2b"],
             ["OTHER_SWIFT_FLAGS[config=Beta]": "-DX"],

@@ -4,14 +4,31 @@ public enum CLI {
     public static let version = "0.1.0"
 
     public static let helpText = """
-    pod2swiftpm \(version) - dry-run plan / staged Swift package for a reviewed JSON podspec
+    pod2swiftpm \(version) - CocoaPods to Swift Package Manager, from JSON podspecs
 
     USAGE
-      pod2swiftpm plan     --podspec <spec.json> --source-root <dir> [options]
+      pod2swiftpm migrate  [--project <dir>] [options] [--out <new-dir>]   whole project
+      pod2swiftpm plan     --podspec <spec.json> --source-root <dir> [options]   one pod
       pod2swiftpm generate --podspec <spec.json> --source-root <dir> [options] --out <new-dir>
       pod2swiftpm help | version
 
-    OPTIONS
+    MIGRATE (reads Podfile.lock and Pods/ after `pod install`; nothing is fetched, no Ruby runs)
+      --project       Folder with Podfile.lock (default: current folder).
+      --out           Folder to create with one package per pod, an umbrella package, MIGRATION.md
+                      and migration.json. Without --out nothing is written (dry run).
+      --map           Pods that already ship a Swift package, in the --dependency-map format;
+                      they are referenced, not converted, and their own dependencies are skipped.
+      --pod           Migrate only this pod and what it needs (repeatable).
+      --podspec-dir   Folder with <Pod>.podspec.json files to use first (repeatable).
+      --spec-repos    Spec repo folder to search (repeatable; default ~/.cocoapods/repos).
+      --umbrella      Name of the umbrella package (default AppDependencies).
+      --allow-partial Write the pods that convert even if others are blocked.
+      --no-known-packages
+                      Convert popular pods too, instead of using their official Swift
+                      packages (Firebase, Alamofire, Kingfisher, ...; see the README).
+      --json          Print the machine-readable report (for scripts and AI agents).
+
+    PLAN / GENERATE (one podspec)
       --podspec       JSON podspec (e.g. reviewed `pod ipc spec` output). Ruby is never evaluated.
       --source-root   Directory that all podspec paths are relative to.
       --consumers     {"consumers":[{"target":"AppA","subspecs":[]}]}; reports wiring per target.
@@ -24,17 +41,24 @@ public enum CLI {
                       maps pods this pod depends on to Swift packages.
       --out           generate only: directory to create. It must not exist; its parent must.
 
-    SAMPLE
+    ALL COMMANDS
+      --max-files     Cap on source and resource files per pod (default \(Limits.maxFiles)).
+
+    SAMPLES
+      cd ios && pod2swiftpm migrate                      # what would happen
+      pod2swiftpm migrate --out SwiftPackages            # write the packages
       pod2swiftpm plan --podspec Fixtures/AuroraKit/AuroraKit.podspec.json \\
         --source-root Fixtures/AuroraKit --consumers Fixtures/consumers.aurora.json
 
     EXIT CODES
-      0  plan ok (warnings allowed); for generate, files were staged
-      1  plan is blocked by one or more blocker diagnostics; nothing was written
+      0  ok (warnings allowed); for migrate, every pod converts or maps (or --allow-partial
+         was given and some do); with --out, the files were written
+      1  blocked: a blocker diagnostic stops the run; nothing was written
       2  usage error
       3  input/output error (unreadable input, existing or nested output, input changed)
 
-    The plan JSON is written to stdout. The source tree, Podfile and .pbxproj are never modified.
+    plan and generate print the plan JSON; migrate prints a summary, or JSON with --json.
+    The source tree, Podfile, Pods/ and .xcodeproj are never modified.
 
     """
 
@@ -42,6 +66,7 @@ public enum CLI {
         guard let cmd = arguments.first else { err(helpText); return 2 }
         if ["help", "--help", "-h"].contains(cmd) { out(helpText); return 0 }
         if ["version", "--version"].contains(cmd) { out("pod2swiftpm \(version)\n"); return 0 }
+        if cmd == "migrate" { return migrate(Array(arguments.dropFirst()), out: out, err: err) }
         guard cmd == "plan" || cmd == "generate" else {
             err("unknown command '\(cmd)'\n\(helpText)")
             return 2
@@ -49,6 +74,7 @@ public enum CLI {
         var podspec: String?, root: String?, consumers: String?, outDir: String?, dependencyMap: String?
         var subspecs: [String] = []
         var mergeConsumers = false
+        var maxFiles = Limits.maxFiles
         var i = 1
         func value(_ flag: String) -> String? {
             i += 1
@@ -58,7 +84,7 @@ public enum CLI {
             let a = arguments[i]
             var v: String?
             switch a {
-            case "--podspec", "--source-root", "--consumers", "--subspec", "--out", "--dependency-map":
+            case "--podspec", "--source-root", "--consumers", "--subspec", "--out", "--dependency-map", "--max-files":
                 v = value(a)
                 guard v != nil else { err("missing value for \(a)"); return 2 }
             case "--merge-consumers":
@@ -76,6 +102,9 @@ public enum CLI {
             case "--consumers": consumers = v
             case "--subspec": subspecs.append(v!)
             case "--dependency-map": dependencyMap = v
+            case "--max-files":
+                guard let n = parseMaxFiles(v!) else { err("--max-files must be a number from 1 to 100000"); return 2 }
+                maxFiles = n
             default: outDir = v
             }
             i += 1
@@ -87,7 +116,7 @@ public enum CLI {
         if cmd == "generate" && outDir == nil { err("generate requires --out"); return 2 }
 
         let opts = PlanOptions(podspecPath: ps, sourceRoot: sr, consumersPath: consumers, subspecs: subspecs,
-                               dependencyMapPath: dependencyMap, mergeConsumers: mergeConsumers)
+                               dependencyMapPath: dependencyMap, mergeConsumers: mergeConsumers, maxFiles: maxFiles)
         do {
             let plan: Plan
             if let o = outDir {
@@ -97,6 +126,55 @@ public enum CLI {
             }
             out(try PlanEncoder.encode(plan) + "\n")
             return plan.status == "ok" ? 0 : 1
+        } catch {
+            err("\(error)\n")
+            return 3
+        }
+    }
+
+    static func parseMaxFiles(_ s: String) -> Int? {
+        guard let n = Int(s), (1...100_000).contains(n) else { return nil }
+        return n
+    }
+
+    static func migrate(_ args: [String], out: (String) -> Void, err: (String) -> Void) -> Int32 {
+        var o = MigrationOptions()
+        var json = false
+        var specRepos: [String] = []
+        var i = 0
+        while i < args.count {
+            let a = args[i]
+            switch a {
+            case "--json": json = true; i += 1; continue
+            case "--allow-partial": o.allowPartial = true; i += 1; continue
+            case "--no-known-packages": o.useKnownPackages = false; i += 1; continue
+            case "--help", "-h": out(helpText); return 0
+            case "--project", "--out", "--map", "--dependency-map", "--pod", "--podspec-dir", "--spec-repos", "--umbrella", "--max-files":
+                guard i + 1 < args.count else { err("missing value for \(a)"); return 2 }
+                let v = args[i + 1]
+                switch a {
+                case "--project": o.projectPath = v
+                case "--out": o.outPath = v
+                case "--map", "--dependency-map": o.mapPath = v
+                case "--pod": o.pods.append(v)
+                case "--podspec-dir": o.podspecDirs.append(v)
+                case "--spec-repos": specRepos.append(v)
+                case "--umbrella": o.umbrellaName = v
+                default:
+                    guard let n = parseMaxFiles(v) else { err("--max-files must be a number from 1 to 100000"); return 2 }
+                    o.maxFiles = n
+                }
+                i += 2
+            default:
+                err("unknown option '\(a)' for migrate (see pod2swiftpm help)"); return 2
+            }
+        }
+        if !specRepos.isEmpty { o.specRepoDirs = specRepos }
+        do {
+            let report = try Migrator.run(o)
+            out(json ? try MigrationEncoder.encode(report) + "\n" : MigrationText.summary(report))
+            let ok = report.status == "ok" || (report.status == "partial" && o.allowPartial)
+            return ok ? 0 : 1
         } catch {
             err("\(error)\n")
             return 3

@@ -1,0 +1,12 @@
+pod2swiftpm migrate (dry run, nothing written): Podfile.lock lists 4 pods, CocoaPods 1.16.2, app targets iOS 15.0
+
+  CONVERT  Courier 0.9.0   Pods/Courier -> Courier/
+  CONVERT  Glide 2.1.0     Pods/Glide -> Glide/
+  CONVERT  LocalKit 0.3.0  LocalPods/LocalKit -> LocalKit/
+  CONVERT  Palette 1.3.0   Pods/Palette -> Palette/
+
+Result: ok. 4 convert, 0 map, 0 skip, 0 blocked; 4 warnings to review (MIGRATION.md or --json).
+
+Next steps:
+  1. Optional: 4 converted pod(s) have a public repository (swiftPMCandidate in --json). Where one already ships a Package.swift, prefer it: add the pod to a --map file and re-run.
+  2. Stage the packages: pod2swiftpm migrate --project project --spec-repos repos --out project/SwiftPackages

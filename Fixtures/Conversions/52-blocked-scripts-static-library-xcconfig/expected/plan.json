@@ -8,7 +8,7 @@
   "diagnostics" : [
     {
       "code" : "E_CUSTOM_XCCONFIG",
-      "message" : "values that reference build variables or use quoting cannot be expressed in SwiftPM",
+      "message" : "only search paths under $(PODS_TARGET_SRCROOT) can be expressed in SwiftPM; this one uses another build variable or leaves the pod",
       "remediation" : "Only -D definitions, compilation conditions, -framework/-l links, language standards and Swift versions map to SwiftPM. Remove other settings, or apply them in the consuming project.",
       "severity" : "blocker",
       "subject" : "Forge.pod_target_xcconfig.HEADER_SEARCH_PATHS"

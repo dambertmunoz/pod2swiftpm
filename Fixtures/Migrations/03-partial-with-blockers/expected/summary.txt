@@ -1,0 +1,17 @@
+pod2swiftpm migrate (dry run, nothing written): Podfile.lock lists 5 pods, CocoaPods 1.16.2, app targets iOS 15.0
+
+  CONVERT  Fine 1.0.0       Pods/Fine -> Fine/
+  BLOCKED  Ghost 0.1.0      E_PODSPEC_NOT_FOUND Ghost: no JSON podspec for Ghost 0.1.0 was found
+  BLOCKED  LegacyAds 3.2.1  E_VENDORED_BINARY LegacyAds.vendored_libraries: attribute 'vendored_libraries' is not supported
+  BLOCKED  Payments 4.1.0   E_PODSPEC_RUBY Payments: only a Ruby podspec exists (repos/company-specs/Payments/4.1.0/Payments.podspec); ...
+  BLOCKED  Stories 2.0.0    needs LegacyAds, which cannot be converted
+
+Result: partial. 1 convert, 0 map, 0 skip, 4 blocked; 1 warning to review (MIGRATION.md or --json).
+
+Next steps:
+  1. Export the Ruby podspecs once (after reviewing them; this runs Ruby): mkdir -p podspecs && pod ipc spec repos/company-specs/Payments/4.1.0/Payments.podspec > podspecs/Payments.podspec.json. Then add --podspec-dir podspecs.
+  2. E_PODSPEC_NOT_FOUND blocks Ghost. Fix each pod (see its diagnostics) or keep it on CocoaPods: Run `pod install` (or `pod repo update`) so CocoaPods has the podspec locally, or put <Pod>.podspec.json in a folder passed with --podspec-dir.
+  3. E_VENDORED_BINARY blocks LegacyAds. Fix each pod (see its diagnostics) or keep it on CocoaPods: Only .xcframework directories become binary targets. Wrap a .framework or .a with `xcodebuild -create-xcframework` and point vendored_frameworks at the result.
+  4. These pods wait for the blocked pods they need: Stories (needs LegacyAds).
+  5. Optional: 1 converted pod(s) have a public repository (swiftPMCandidate in --json). Where one already ships a Package.swift, prefer it: add the pod to a --map file and re-run.
+  6. Stage what converts now (blocked pods stay on CocoaPods): pod2swiftpm migrate --project project --spec-repos repos --out project/SwiftPackages --allow-partial

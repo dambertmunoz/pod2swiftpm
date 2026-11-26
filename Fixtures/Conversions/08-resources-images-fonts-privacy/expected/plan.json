@@ -12,13 +12,6 @@
       "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
       "severity" : "warning",
       "subject" : "consumers"
-    },
-    {
-      "code" : "W_RESOURCE_BUNDLE_MERGED",
-      "message" : "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens 'Glyph_Privacy.bundle' must change",
-      "remediation" : "SwiftPM gives a target one resource bundle. Replace lookups of the named .bundle with Bundle.module (#if SWIFT_PACKAGE) after review.",
-      "severity" : "warning",
-      "subject" : "Glyph.resource_bundles.Glyph_Privacy"
     }
   ],
   "graph" : [

@@ -17,6 +17,9 @@ struct DependencyMapEntry: Equatable {
     var product: String
     var package: String
     var rule: Plan.Requirement?
+    /// Used only when the podspec gives no requirement at all (`migrate` passes the version
+    /// CocoaPods resolved, as `from:`).
+    var fallback: Plan.Requirement?
 }
 
 enum DependencyMap {

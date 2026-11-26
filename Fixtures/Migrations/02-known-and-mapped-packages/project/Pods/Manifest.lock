@@ -1,0 +1,51 @@
+PODS:
+  - Alamofire (5.9.1)
+  - Feed (1.0.0):
+    - Alamofire (~> 5.9)
+    - NetLayer (~> 3.0)
+  - Firebase/Analytics (12.8.0):
+    - Firebase/Core
+  - Firebase/Core (12.8.0):
+    - Firebase/CoreOnly
+    - FirebaseAnalytics (~> 12.8.0)
+  - Firebase/CoreOnly (12.8.0):
+    - FirebaseCore (~> 12.8.0)
+  - FirebaseAnalytics (12.8.0):
+    - FirebaseCore (~> 12.8.0)
+    - GoogleUtilities/Environment (~> 8.1)
+  - FirebaseCore (12.8.0):
+    - GoogleUtilities/Environment (~> 8.1)
+  - GoogleUtilities/Environment (8.1.0)
+  - NetLayer (3.2.0):
+    - NetLayerCore (= 3.2.0)
+  - NetLayerCore (3.2.0)
+
+DEPENDENCIES:
+  - Feed (~> 1.0)
+  - Firebase/Analytics (~> 12.8)
+
+SPEC REPOS:
+  git@example.invalid:company/specs.git:
+    - Feed
+  trunk:
+    - Alamofire
+    - Firebase
+    - FirebaseAnalytics
+    - FirebaseCore
+    - GoogleUtilities
+    - NetLayer
+    - NetLayerCore
+
+SPEC CHECKSUMS:
+  Alamofire: 3333333333333333333333333333333333333333
+  Feed: 64f49ca5df9c36cf665665ed3f5fee66d1efc63b
+  Firebase: 4444444444444444444444444444444444444444
+  FirebaseAnalytics: 5555555555555555555555555555555555555555
+  FirebaseCore: 6666666666666666666666666666666666666666
+  GoogleUtilities: 7777777777777777777777777777777777777777
+  NetLayer: 8888888888888888888888888888888888888888
+  NetLayerCore: 9999999999999999999999999999999999999999
+
+PODFILE CHECKSUM: 0000000000000000000000000000000000000000
+
+COCOAPODS: 1.16.2

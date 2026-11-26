@@ -1,0 +1,13 @@
+{
+  "name": "LocalKit",
+  "version": "0.3.0",
+  "summary": "The app's own development pod (synthetic fixture).",
+  "homepage": "https://example.invalid/localkit",
+  "license": "MIT",
+  "authors": {"Fixture": "fixture@example.invalid"},
+  "source": {"git": "https://example.invalid/app.git", "tag": "0.3.0"},
+  "platforms": {"ios": "15.0"},
+  "swift_versions": ["5.9"],
+  "source_files": "Sources/**/*.swift",
+  "dependencies": {"Courier": [], "Glide": ["~> 2.1"], "Palette/Core": []}
+}

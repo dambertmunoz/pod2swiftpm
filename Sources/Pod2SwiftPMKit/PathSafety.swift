@@ -194,6 +194,10 @@ enum PathRules {
         }
         var p = pattern
         if p.count > 1 && p.hasSuffix("/") { p.removeLast() }
+        switch characterClassesAsBraces(p) {
+        case .failure(let problem): return .failure(problem)
+        case .success(let rewritten): p = rewritten
+        }
         let alternatives: [String]
         switch expandBraces(p) {
         case .failure(let problem): return .failure(problem)
@@ -209,10 +213,38 @@ enum PathRules {
         return .success(compiled)
     }
 
+    /// `*.[hm]` (a common CocoaPods spelling) means `*.{h,m}`: a class of plain letters or digits
+    /// becomes a brace group. Ranges and negation (`[a-z]`, `[!x]`) are refused.
+    static func characterClassesAsBraces(_ pattern: String) -> Result<String, Problem> {
+        guard pattern.contains("[") || pattern.contains("]") else { return .success(pattern) }
+        var out = ""
+        var i = pattern.startIndex
+        while i < pattern.endIndex {
+            let c = pattern[i]
+            if c == "]" { return .failure(Problem(code: "E_GLOB_UNSUPPORTED", reason: "unbalanced ']' in pattern")) }
+            guard c == "[" else {
+                out.append(c)
+                i = pattern.index(after: i)
+                continue
+            }
+            guard let close = pattern[i...].firstIndex(of: "]") else {
+                return .failure(Problem(code: "E_GLOB_UNSUPPORTED", reason: "unbalanced '[' in pattern"))
+            }
+            let body = pattern[pattern.index(after: i)..<close]
+            guard !body.isEmpty, body.count <= 16,
+                  body.unicodeScalars.allSatisfy({ isAlnum($0.value) || $0 == "_" }) else {
+                return .failure(Problem(code: "E_GLOB_UNSUPPORTED", reason: "only character classes of plain letters or digits, such as '[hm]', are supported"))
+            }
+            out += body.count == 1 ? String(body) : "{" + body.map(String.init).joined(separator: ",") + "}"
+            i = pattern.index(after: close)
+        }
+        return .success(out)
+    }
+
     /// True when the pattern is one plain relative path: no wildcard and no braces. Only such a
     /// pattern can name a directory for CocoaPods (`directory?(pattern)` runs before brace expansion).
     static func isPlainPattern(_ pattern: String) -> Bool {
-        !pattern.contains("*") && !pattern.contains("{")
+        !pattern.contains("*") && !pattern.contains("{") && !pattern.contains("[")
     }
 
     /// A name read from a directory listing, safe to print in a diagnostic.

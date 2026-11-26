@@ -1,0 +1,16 @@
+pod2swiftpm migrate (dry run, nothing written): Podfile.lock lists 8 pods, CocoaPods 1.16.2, app targets iOS 15.0
+
+  MAP      Alamofire 5.9.1           official package https://github.com/Alamofire/Alamofire.git (Alamofire)
+  CONVERT  Feed 1.0.0                Pods/Feed -> Feed/
+  MAP      Firebase 12.8.0           official package https://github.com/firebase/firebase-ios-sdk.git (FirebaseAnalytics, FirebaseCore)
+  SKIP     FirebaseAnalytics 12.8.0  only needed by Firebase, which maps to a Swift package
+  SKIP     FirebaseCore 12.8.0       only needed by Firebase, which maps to a Swift package
+  SKIP     GoogleUtilities 8.1.0     only needed by Firebase, which maps to a Swift package
+  MAP      NetLayer 3.2.0            https://example.invalid/netlayer-swift.git (NetLayer)
+  SKIP     NetLayerCore 3.2.0        only needed by NetLayer, which maps to a Swift package
+
+Result: ok. 1 convert, 3 map, 4 skip, 0 blocked.
+
+Next steps:
+  1. 2 pod(s) use their authors' official Swift packages instead of a conversion: Alamofire, Firebase. Pass --no-known-packages to convert them instead.
+  2. Stage the packages: pod2swiftpm migrate --project project --map map.json --spec-repos repos --out project/SwiftPackages

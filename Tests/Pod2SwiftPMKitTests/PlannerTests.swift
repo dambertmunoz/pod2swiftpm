@@ -318,17 +318,36 @@ final class PlannerTests: XCTestCase {
                                           "resource_bundles": ["Kit_Privacy": "PrivacyInfo.xcprivacy"]]))
         XCTAssertEqual(plan.status, "ok", "\(plan.diagnostics)")
         XCTAssertEqual(plan.resources, ["PrivacyInfo.xcprivacy", "Res/strings.json"])
-        XCTAssertEqual(diagnostics(plan, "W_RESOURCE_BUNDLE_MERGED").map { $0.subject }, ["Kit.resource_bundles.Kit_Privacy"])
+        XCTAssertEqual(diagnostics(plan, "W_RESOURCE_BUNDLE_MERGED").count, 0, "no code opens a privacy-only bundle")
+
+        let named = try s.plan(spec: spec(["source_files": "Lib/*.swift",
+                                           "resource_bundles": ["KitAssets": ["Res/*.json", "PrivacyInfo.xcprivacy"]]]))
+        XCTAssertEqual(diagnostics(named, "W_RESOURCE_BUNDLE_MERGED").map { $0.subject }, ["Kit.resource_bundles.KitAssets"])
     }
 
     func testResourceBundleCollisionsAreCaughtAcrossBundles() throws {
         let s = try Scratch()
         try s.write("Lib/A.swift")
-        try s.write("Light/logo.png")
-        try s.write("Dark/Logo.PNG")
+        try s.write("Light/logo.png", "light")
+        try s.write("Dark/Logo.PNG", "dark")
         let plan = try s.plan(spec: spec(["source_files": "Lib/*.swift", "resources": "Light/*.png",
                                           "resource_bundles": ["Dark": "Dark/*.png"]]))
         XCTAssertEqual(codes(plan), ["E_RESOURCE_COLLISION"])
+    }
+
+    /// Two subspecs shipping the same PrivacyInfo.xcprivacy (gtm-session-fetcher does) share it.
+    func testIdenticalResourcesAreStagedOnce() throws {
+        let s = try Scratch()
+        try s.write("Lib/A.swift")
+        try s.write("Core/PrivacyInfo.xcprivacy", "<plist/>")
+        try s.write("Full/PrivacyInfo.xcprivacy", "<plist/>")
+        let plan = try s.plan(spec: spec(["source_files": "Lib/*.swift",
+                                          "resource_bundles": ["Core_Privacy": "Core/PrivacyInfo.xcprivacy",
+                                                               "Full_Privacy": "Full/PrivacyInfo.xcprivacy"]]))
+        XCTAssertEqual(plan.status, "ok", "\(plan.diagnostics)")
+        XCTAssertEqual(plan.resources, ["Core/PrivacyInfo.xcprivacy"])
+        XCTAssertEqual(diagnostics(plan, "W_RESOURCE_DEDUPED").map { $0.subject }, ["Full/PrivacyInfo.xcprivacy"])
+        XCTAssertEqual(mainTarget(plan)?.resources.map { $0.path }, ["Core/PrivacyInfo.xcprivacy"])
     }
 
     func testUnselectedResourceBundlesDoNotWarn() throws {

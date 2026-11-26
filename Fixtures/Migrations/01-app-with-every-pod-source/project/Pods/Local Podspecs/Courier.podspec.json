@@ -1,0 +1,21 @@
+{
+  "name": "Courier",
+  "version": "0.9.0",
+  "summary": "Message formatting in Objective-C (synthetic fixture).",
+  "homepage": "https://example.invalid/courier",
+  "license": "MIT",
+  "authors": {"Fixture": "fixture@example.invalid"},
+  "source": {"git": "https://example.invalid/courier.git", "tag": "0.9.0"},
+  "platforms": {"ios": "12.0", "osx": "10.13"},
+  "requires_arc": true,
+  "source_files": "Courier/**/*.[hm]",
+  "public_header_files": "Courier/*.h",
+  "private_header_files": "Courier/Private/*.h",
+  "frameworks": "Foundation",
+  "pod_target_xcconfig": {
+    "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) COURIER_VERSION=\\@\\\"0.9.0\\\"",
+    "HEADER_SEARCH_PATHS": "\"$(PODS_TARGET_SRCROOT)/Courier/Private\"",
+    "DEFINES_MODULE": "YES"
+  },
+  "osx": {"frameworks": "AppKit"}
+}

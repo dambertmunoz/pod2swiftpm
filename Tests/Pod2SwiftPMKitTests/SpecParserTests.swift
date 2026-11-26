@@ -192,7 +192,6 @@ final class SpecParserTests: XCTestCase {
             ("user_target_xcconfig", ["A": "B"], "E_CUSTOM_XCCONFIG"),
             ("module_map", "Lib/module.modulemap", "E_OBJC_HEADERS"),
             ("prefix_header_file", "Lib/Prefix.pch", "E_OBJC_HEADERS"),
-            ("requires_arc", false, "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
             ("compiler_flags", "-O3", "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
             ("compiler_flags", "-fno-objc-arc", "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
             ("info_plist", ["A": "B"], "E_SPEC_UNSUPPORTED_ATTRIBUTE"),

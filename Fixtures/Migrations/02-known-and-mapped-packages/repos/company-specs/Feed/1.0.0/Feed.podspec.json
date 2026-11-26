@@ -1,0 +1,13 @@
+{
+  "name": "Feed",
+  "version": "1.0.0",
+  "summary": "A company pod from a private spec repo (synthetic fixture).",
+  "homepage": "https://example.invalid/feed",
+  "license": "Proprietary",
+  "authors": {"Fixture": "fixture@example.invalid"},
+  "source": {"git": "git@example.invalid:company/feed.git", "tag": "1.0.0"},
+  "platforms": {"ios": "14.0"},
+  "swift_versions": ["5.9"],
+  "source_files": "Sources/*.swift",
+  "dependencies": {"Alamofire": ["~> 5.9"], "NetLayer": ["~> 3.0"]}
+}

@@ -62,6 +62,10 @@ struct SpecNode {
     var cxxLanguageStandard: String?
     var hasCompilerFlags = false
     var platformOverride: [String: String]?   // a subspec's own `platforms`
+    /// HEADER_SEARCH_PATHS under $(PODS_TARGET_SRCROOT), relative to the pod ("" = its root).
+    var headerSearchPaths: [LinkItem] = []
+    /// The attribute path of `requires_arc: false` (or a file list), if present.
+    var arcDisabledFor: String?
     /// Problems in this spec's own attributes. They only block when the spec is selected.
     var diagnostics: [Diagnostic] = []
 
@@ -429,6 +433,10 @@ enum SpecParser {
                 return
             }
             if key == "header_dir" {
+                if s == "." || s == "./" {
+                    node.headerDir = ""   // headers at the include root, e.g. #import <FBLPromises.h>
+                    return
+                }
                 guard PathRules.isSafeToken(s, allowSlash: true), case .success = PathRules.parse(s, allowGlob: false) else {
                     sink.blocker("E_PATH_UNSAFE", subject, "header_dir must be a relative name such as \"Kit\"")
                     return
@@ -493,10 +501,8 @@ enum SpecParser {
         case "appspecs":
             sink.warning("W_APP_SPECS_IGNORED", subject, "app specs are not converted; only the library module is staged")
         case "requires_arc":
-            if (v as? Bool) != true {
-                sink.blocker("E_SPEC_UNSUPPORTED_ATTRIBUTE", subject,
-                             "only requires_arc: true is supported; SwiftPM compiles every Objective-C file with ARC")
-            }
+            // Only matters for Objective-C files; decided once the files are known.
+            if (v as? Bool) != true { node.arcDisabledFor = subject }
         case "prefix_header_file" where (v as? Bool) == false,
              "module_map" where (v as? Bool) == false:
             return   // "none" is a no-op: SwiftPM writes its own module map

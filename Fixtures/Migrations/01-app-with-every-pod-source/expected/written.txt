@@ -1,0 +1,16 @@
+AppDependencies/Package.swift
+AppDependencies/Sources/AppDependencies/AppDependencies.swift
+Courier/Package.swift
+Courier/Sources/Courier/Courier/CRRMessage.m
+Courier/Sources/Courier/Courier/Private/CRRFormat.h
+Courier/Sources/Courier/include/Courier/CRRMessage.h
+Glide/Package.swift
+Glide/Sources/Glide/Sources/Glide/Glide.swift
+LocalKit/Package.swift
+LocalKit/Sources/LocalKit/Sources/LocalKit.swift
+MIGRATION.md
+Palette/Package.swift
+Palette/Sources/Palette/Resources/themes.json
+Palette/Sources/Palette/Sources/Core/PaletteColor.swift
+Palette/Sources/Palette/Sources/Themes/Theme.swift
+migration.json

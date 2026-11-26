@@ -1,0 +1,275 @@
+{
+  "appTargets" : [
+    "NewsApp"
+  ],
+  "buildOrder" : [
+    "Feed"
+  ],
+  "cocoapodsVersion" : "1.16.2",
+  "diagnostics" : [
+
+  ],
+  "mode" : "dry-run",
+  "nextSteps" : [
+    "2 pod(s) use their authors' official Swift packages instead of a conversion: Alamofire, Firebase. Pass --no-known-packages to convert them instead.",
+    "Stage the packages: pod2swiftpm migrate --project project --map map.json --spec-repos repos --out project/SwiftPackages"
+  ],
+  "platforms" : {
+    "ios" : "15.0"
+  },
+  "pods" : [
+    {
+      "action" : "map",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : false,
+      "mappedTo" : {
+        "origin" : "known",
+        "package" : "Alamofire",
+        "products" : [
+          "Alamofire"
+        ],
+        "requirement" : {
+          "kind" : "from",
+          "value" : "5.9.1"
+        },
+        "url" : "https://github.com/Alamofire/Alamofire.git"
+      },
+      "name" : "Alamofire",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "Alamofire"
+      ],
+      "version" : "5.9.1"
+    },
+    {
+      "action" : "convert",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+        "Alamofire",
+        "NetLayer"
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : true,
+      "name" : "Feed",
+      "package" : {
+        "directory" : "Feed",
+        "hasResources" : false,
+        "modules" : [
+          "Feed"
+        ],
+        "platforms" : {
+          "ios" : "15.0"
+        },
+        "product" : "Feed"
+      },
+      "source" : {
+        "kind" : "spec-repo",
+        "podspec" : "repos/company-specs/Feed/1.0.0/Feed.podspec.json",
+        "sourceRoot" : "Pods/Feed"
+      },
+      "specs" : [
+        "Feed"
+      ],
+      "version" : "1.0.0"
+    },
+    {
+      "action" : "map",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+        "FirebaseAnalytics",
+        "FirebaseCore"
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : true,
+      "mappedTo" : {
+        "origin" : "known",
+        "package" : "firebase-ios-sdk",
+        "products" : [
+          "FirebaseAnalytics",
+          "FirebaseCore"
+        ],
+        "requirement" : {
+          "kind" : "from",
+          "value" : "12.8.0"
+        },
+        "url" : "https://github.com/firebase/firebase-ios-sdk.git"
+      },
+      "name" : "Firebase",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "Firebase/Analytics",
+        "Firebase/Core",
+        "Firebase/CoreOnly"
+      ],
+      "version" : "12.8.0"
+    },
+    {
+      "action" : "skip",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+        "FirebaseCore",
+        "GoogleUtilities"
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : false,
+      "name" : "FirebaseAnalytics",
+      "reason" : "only needed by Firebase, which maps to a Swift package",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "FirebaseAnalytics"
+      ],
+      "version" : "12.8.0"
+    },
+    {
+      "action" : "skip",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+        "GoogleUtilities"
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : false,
+      "name" : "FirebaseCore",
+      "reason" : "only needed by Firebase, which maps to a Swift package",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "FirebaseCore"
+      ],
+      "version" : "12.8.0"
+    },
+    {
+      "action" : "skip",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : false,
+      "name" : "GoogleUtilities",
+      "reason" : "only needed by Firebase, which maps to a Swift package",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "GoogleUtilities/Environment"
+      ],
+      "version" : "8.1.0"
+    },
+    {
+      "action" : "map",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+        "NetLayerCore"
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : false,
+      "mappedTo" : {
+        "origin" : "map",
+        "package" : "netlayer-swift",
+        "products" : [
+          "NetLayer"
+        ],
+        "requirement" : {
+          "kind" : "from",
+          "value" : "3.2.0"
+        },
+        "url" : "https://example.invalid/netlayer-swift.git"
+      },
+      "name" : "NetLayer",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "NetLayer"
+      ],
+      "version" : "3.2.0"
+    },
+    {
+      "action" : "skip",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : false,
+      "name" : "NetLayerCore",
+      "reason" : "only needed by NetLayer, which maps to a Swift package",
+      "source" : {
+        "kind" : "trunk"
+      },
+      "specs" : [
+        "NetLayerCore"
+      ],
+      "version" : "3.2.0"
+    }
+  ],
+  "schema" : "pod2swiftpm.migration/1",
+  "status" : "ok",
+  "summary" : {
+    "blocked" : 0,
+    "convert" : 1,
+    "map" : 3,
+    "pods" : 8,
+    "skip" : 4
+  },
+  "umbrella" : {
+    "directory" : "AppDependencies",
+    "modules" : [
+      "Feed",
+      "FirebaseAnalytics",
+      "FirebaseCore"
+    ],
+    "name" : "AppDependencies",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "products" : [
+      "Feed (Feed)",
+      "FirebaseAnalytics (firebase-ios-sdk)",
+      "FirebaseCore (firebase-ios-sdk)"
+    ]
+  }
+}

@@ -93,7 +93,9 @@ final class PathRulesTests: XCTestCase {
             (String(repeating: "a/", count: 12) + "x.swift", "E_PATH_UNSAFE"),
             (String(repeating: "a", count: 201), "E_PATH_UNSAFE"),
             ("Lib/?.swift", "E_GLOB_UNSUPPORTED"),
-            ("Lib/[AB].swift", "E_GLOB_UNSUPPORTED"),
+            ("Lib/[A-Z].swift", "E_GLOB_UNSUPPORTED"),
+            ("Lib/[!A].swift", "E_GLOB_UNSUPPORTED"),
+            ("Lib/A].swift", "E_GLOB_UNSUPPORTED"),
             ("Lib/{A,{B}}.swift", "E_GLOB_UNSUPPORTED"),
         ]
         for (pattern, code) in cases {

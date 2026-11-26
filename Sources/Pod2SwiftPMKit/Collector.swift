@@ -60,10 +60,23 @@ final class Collector {
     /// Build-processed types in source_files that SwiftPM cannot reproduce.
     static let unmappedSourceTypes: Set<String> = ["intentdefinition", "mlmodel", "mlpackage", "rcproject", "xcmappingmodel"]
 
-    init(pod: ParsedPod, tree: SourceTree, sink: DiagnosticSink) {
+    /// `migrate` reads pods CocoaPods already installed: a pattern that matches nothing there
+    /// matched nothing for CocoaPods either, so it only warns.
+    var missingIsWarning = false
+
+    init(pod: ParsedPod, tree: SourceTree, sink: DiagnosticSink, missingIsWarning: Bool = false) {
         self.pod = pod
         self.tree = tree
         self.sink = sink
+        self.missingIsWarning = missingIsWarning
+    }
+
+    func missing(_ code: String, _ subject: String, _ message: String) {
+        if missingIsWarning && code == "E_PATH_MISSING" {
+            sink.warning("W_PATH_MISSING", subject, message)
+        } else {
+            sink.blocker(code, subject, message)
+        }
     }
 
     // MARK: Exclusion
@@ -134,7 +147,7 @@ final class Collector {
                         let top = tree.topLevelSourceFiles(of: dh, extensions: all)
                         for i in top.issues { sink.blocker(i.code, subject, "'\(p)': \(i.reason)") }
                         if top.files.isEmpty && top.issues.isEmpty {
-                            sink.blocker("E_PATH_MISSING", subject, "directory '\(dh)' has no top-level source files")
+                            missing("E_PATH_MISSING", subject, "directory '\(dh)' has no top-level source files")
                         }
                         files += top.files
                     }
@@ -142,9 +155,9 @@ final class Collector {
                 if reportMissing && files.isEmpty && !reported && found.issues.isEmpty {
                     if plain, let first = found.missing.first {
                         let ownPath = first.reason == "'\(p.hasSuffix("/") ? String(p.dropLast()) : p)' does not exist"
-                        sink.blocker(first.code, subject, ownPath ? first.reason : "'\(p)': \(first.reason)")
+                        missing(first.code, subject, ownPath ? first.reason : "'\(p)': \(first.reason)")
                     } else {
-                        sink.blocker("E_PATH_MISSING", subject, "'\(p)': matched no files")
+                        missing("E_PATH_MISSING", subject, "'\(p)': matched no files")
                     }
                 }
                 for f in files where !excluded.contains(f.rel) {
@@ -197,9 +210,14 @@ final class Collector {
             addResources(resourceMatches, subject: "\(name).resources")
             for bundle in node.resourceBundles.keys.sorted() {
                 let subject = "\(name).resource_bundles.\(bundle)"
-                sink.warning("W_RESOURCE_BUNDLE_MERGED", subject,
-                             "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens '\(bundle).bundle' must change")
                 let found = match(node.resourceBundles[bundle] ?? [], subject: subject, sourceDirectories: false, excluded: excluded)
+                // A bundle holding only the privacy manifest is never opened by code.
+                let privacyOnly = found.directories.isEmpty && !found.files.isEmpty
+                    && found.files.allSatisfy { URL(fileURLWithPath: $0.rel).lastPathComponent == "PrivacyInfo.xcprivacy" }
+                if !privacyOnly {
+                    sink.warning("W_RESOURCE_BUNDLE_MERGED", subject,
+                                 "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens '\(bundle).bundle' must change")
+                }
                 addResources(found, subject: subject)
             }
             collectBinaries(node, excluded: excluded)
@@ -251,7 +269,8 @@ final class Collector {
             let isPublic = (node.publicHeaderFiles.isEmpty || publicSet.contains(h.rel)) && !privateSet.contains(h.rel)
             var mapped = URL(fileURLWithPath: h.rel).lastPathComponent
             if let m = mappings, h.rel.hasPrefix(m + "/") { mapped = String(h.rel.dropFirst(m.count + 1)) }
-            out.headers[h.rel] = HeaderInfo(entry: h, isPublic: isPublic, includePrefix: prefix, includePath: prefix + "/" + mapped)
+            out.headers[h.rel] = HeaderInfo(entry: h, isPublic: isPublic, includePrefix: prefix,
+                                            includePath: prefix.isEmpty ? mapped : prefix + "/" + mapped)
         }
     }
 

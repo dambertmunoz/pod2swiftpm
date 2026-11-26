@@ -1,0 +1,219 @@
+{
+  "appTargets" : [
+    "DemoApp"
+  ],
+  "buildOrder" : [
+    "Courier",
+    "Glide",
+    "Palette",
+    "LocalKit"
+  ],
+  "cocoapodsVersion" : "1.16.2",
+  "diagnostics" : [
+
+  ],
+  "mode" : "dry-run",
+  "nextSteps" : [
+    "Optional: 4 converted pod(s) have a public repository (swiftPMCandidate in --json). Where one already ships a Package.swift, prefer it: add the pod to a --map file and re-run.",
+    "Stage the packages: pod2swiftpm migrate --project project --spec-repos repos --out project/SwiftPackages"
+  ],
+  "platforms" : {
+    "ios" : "15.0"
+  },
+  "pods" : [
+    {
+      "action" : "convert",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "W_PLATFORMS_NARROWED",
+          "message" : "the app does not build for osx; the package only targets ios",
+          "remediation" : "Nothing to do for this app; convert the pod on its own with `pod2swiftpm generate` if another app needs the other platforms.",
+          "severity" : "warning",
+          "subject" : "platforms"
+        },
+        {
+          "code" : "W_XCCONFIG_IGNORED",
+          "message" : "'DEFINES_MODULE' is decided by the consuming project or SwiftPM and is not carried over",
+          "remediation" : "Set the build setting in the consuming project if it still matters.",
+          "severity" : "warning",
+          "subject" : "Courier.pod_target_xcconfig.DEFINES_MODULE"
+        }
+      ],
+      "direct" : true,
+      "name" : "Courier",
+      "package" : {
+        "directory" : "Courier",
+        "hasResources" : false,
+        "modules" : [
+          "Courier"
+        ],
+        "platforms" : {
+          "ios" : "15.0"
+        },
+        "product" : "Courier"
+      },
+      "source" : {
+        "kind" : "git",
+        "podspec" : "Pods/Local Podspecs/Courier.podspec.json",
+        "sourceRoot" : "Pods/Courier"
+      },
+      "specs" : [
+        "Courier"
+      ],
+      "swiftPMCandidate" : "https://example.invalid/courier.git",
+      "version" : "0.9.0"
+    },
+    {
+      "action" : "convert",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "W_PLATFORMS_NARROWED",
+          "message" : "the app does not build for osx; the package only targets ios",
+          "remediation" : "Nothing to do for this app; convert the pod on its own with `pod2swiftpm generate` if another app needs the other platforms.",
+          "severity" : "warning",
+          "subject" : "platforms"
+        }
+      ],
+      "direct" : false,
+      "name" : "Glide",
+      "package" : {
+        "directory" : "Glide",
+        "hasResources" : false,
+        "modules" : [
+          "Glide"
+        ],
+        "platforms" : {
+          "ios" : "15.0"
+        },
+        "product" : "Glide"
+      },
+      "source" : {
+        "kind" : "trunk",
+        "podspec" : "repos/trunk/Specs/2/6/a/Glide/2.1.0/Glide.podspec.json",
+        "sourceRoot" : "Pods/Glide"
+      },
+      "specs" : [
+        "Glide"
+      ],
+      "swiftPMCandidate" : "https://example.invalid/glide.git",
+      "version" : "2.1.0"
+    },
+    {
+      "action" : "convert",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+        "Courier",
+        "Glide",
+        "Palette"
+      ],
+      "diagnostics" : [
+
+      ],
+      "direct" : true,
+      "name" : "LocalKit",
+      "package" : {
+        "directory" : "LocalKit",
+        "hasResources" : false,
+        "modules" : [
+          "LocalKit"
+        ],
+        "platforms" : {
+          "ios" : "15.0"
+        },
+        "product" : "LocalKit"
+      },
+      "source" : {
+        "kind" : "path",
+        "podspec" : "Pods/Local Podspecs/LocalKit.podspec.json",
+        "sourceRoot" : "LocalPods/LocalKit"
+      },
+      "specs" : [
+        "LocalKit"
+      ],
+      "swiftPMCandidate" : "https://example.invalid/app.git",
+      "version" : "0.3.0"
+    },
+    {
+      "action" : "convert",
+      "blockedBy" : [
+
+      ],
+      "dependsOn" : [
+
+      ],
+      "diagnostics" : [
+        {
+          "code" : "W_RESOURCE_BUNDLE_MERGED",
+          "message" : "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens 'PaletteThemes.bundle' must change",
+          "remediation" : "SwiftPM gives a target one resource bundle. Replace lookups of the named .bundle with Bundle.module (#if SWIFT_PACKAGE) after review.",
+          "severity" : "warning",
+          "subject" : "Palette/Themes.resource_bundles.PaletteThemes"
+        }
+      ],
+      "direct" : true,
+      "name" : "Palette",
+      "package" : {
+        "directory" : "Palette",
+        "hasResources" : true,
+        "modules" : [
+          "Palette"
+        ],
+        "platforms" : {
+          "ios" : "15.0"
+        },
+        "product" : "Palette"
+      },
+      "source" : {
+        "kind" : "trunk",
+        "podspec" : "repos/trunk/Specs/2/7/8/Palette/1.3.0/Palette.podspec.json",
+        "sourceRoot" : "Pods/Palette"
+      },
+      "specs" : [
+        "Palette/Core",
+        "Palette/Themes"
+      ],
+      "swiftPMCandidate" : "https://example.invalid/palette.git",
+      "version" : "1.3.0"
+    }
+  ],
+  "schema" : "pod2swiftpm.migration/1",
+  "status" : "ok",
+  "summary" : {
+    "blocked" : 0,
+    "convert" : 4,
+    "map" : 0,
+    "pods" : 4,
+    "skip" : 0
+  },
+  "umbrella" : {
+    "directory" : "AppDependencies",
+    "modules" : [
+      "Courier",
+      "LocalKit",
+      "Palette"
+    ],
+    "name" : "AppDependencies",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "products" : [
+      "Courier (Courier)",
+      "LocalKit (LocalKit)",
+      "Palette (Palette)"
+    ]
+  }
+}

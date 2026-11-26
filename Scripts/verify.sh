@@ -15,7 +15,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/pod2swiftpm-check.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/Fixtures/Consumer"
 cp -R "$root/Package.swift" "$root/Sources" "$root/Tests" "$work"
-cp -R "$root/Fixtures/AuroraKit" "$root/Fixtures/TinyKit" "$root/Fixtures/Conversions" \
+cp -R "$root/Fixtures/AuroraKit" "$root/Fixtures/TinyKit" "$root/Fixtures/Conversions" "$root/Fixtures/Migrations" \
     "$root/Fixtures/consumers.aurora.json" "$work/Fixtures"
 cp -R "$root/Fixtures/Consumer/AppA" "$root/Fixtures/Consumer/AppB" "$root/Fixtures/Consumer/project.yml" "$work/Fixtures/Consumer"
 mkdir -p "$work/Fixtures/PackageSmokeTests"
@@ -83,6 +83,45 @@ for case_dir in "$work"/Fixtures/Conversions/*/; do
         test "$code" -eq 1
     fi
     printf 'conversion %s: ok\n' "$name"
+done
+
+# Replay every recorded whole-project migration: the dry-run report and summary must match,
+# the written files and manifests too, every manifest must evaluate, and case 01 (local
+# packages only, Swift and Objective-C) must compile.
+mkdir "$work/migrations"
+for case_dir in "$work"/Fixtures/Migrations/*/; do
+    case_dir=${case_dir%/}
+    name=$(basename "$case_dir")
+    set -- migrate --project project
+    if [ -d "$case_dir/repos" ]; then set -- "$@" --spec-repos repos; fi
+    if [ -f "$case_dir/args.txt" ]; then
+        while IFS= read -r word; do [ -n "$word" ] && set -- "$@" "$word"; done < "$case_dir/args.txt"
+    fi
+    code=0
+    (cd "$case_dir" && "$cli" "$@" --json) > "$work/migrations/$name.json" || code=$?
+    cmp "$work/migrations/$name.json" "$case_dir/expected/report.json"
+    (cd "$case_dir" && "$cli" "$@") > "$work/migrations/$name.txt" || true
+    cmp "$work/migrations/$name.txt" "$case_dir/expected/summary.txt"
+    if [ -f "$case_dir/expected/written.txt" ]; then
+        test "$code" -eq 0
+        out="$work/migrations/$name"
+        (cd "$case_dir" && "$cli" "$@" --out "$out") > /dev/null
+        (cd "$out" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) > "$work/migrations/$name.written"
+        LC_ALL=C sort "$case_dir/expected/written.txt" | cmp - "$work/migrations/$name.written"
+        for manifest in "$out"/*/Package.swift; do
+            pkg=$(basename "$(dirname "$manifest")")
+            cmp "$manifest" "$case_dir/expected/packages/$pkg/Package.swift"
+            swift package --package-path "$out/$pkg" dump-package > /dev/null
+        done
+        if [ "$name" = 01-app-with-every-pod-source ]; then
+            swift build --package-path "$out/AppDependencies" > "$work/migrations/$name.build.log" 2>&1 \
+                || { tail -40 "$work/migrations/$name.build.log" >&2; exit 1; }
+            printf 'migration %s: compiled\n' "$name"
+        fi
+    else
+        test "$code" -eq 1
+    fi
+    printf 'migration %s: ok\n' "$name"
 done
 
 if [ "$ios" -eq 1 ]; then

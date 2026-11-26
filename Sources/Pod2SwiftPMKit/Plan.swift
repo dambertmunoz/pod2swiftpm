@@ -10,6 +10,26 @@ public struct PlanOptions {
     public var mergeConsumers: Bool
     public var maxFiles: Int
     public var maxVisited: Int
+    /// Raise the package's deployment targets to at least these (podspec platform keys); used
+    /// by `migrate` so a package is never older than the app or the packages it depends on.
+    public var minimumPlatforms: [String: String] = [:]
+    /// The deployment targets of packages this one depends on (`migrate`). Unlike
+    /// `minimumPlatforms` they are added even for platforms the podspec omits: SwiftPM refuses
+    /// a package older than its dependencies on any platform.
+    public var dependencyPlatforms: [String: String] = [:]
+    /// Platforms to assume when the podspec declares none, or declares one without a version
+    /// (CocoaPods then means "the app's"); `migrate` passes the project's deployment targets.
+    public var fallbackPlatforms: [String: String] = [:]
+    /// Dependency map entries given in memory (by `migrate`), used instead of `dependencyMapPath`.
+    var dependencyMapEntries: [String: DependencyMapEntry]?
+    /// The platforms the app builds for (`migrate`): a pod that declares more is narrowed to
+    /// these, so other platforms' blocks, files and settings no longer matter.
+    public var projectPlatforms: Set<String> = []
+    /// `migrate`: a pattern that matches nothing in an installed pod only warns.
+    public var lenientMissingPaths = false
+    /// `migrate`: `user_target_xcconfig` becomes advice for the app target instead of a blocker.
+    public var userTargetSettingsAsAdvice = false
+    public var maxBinaryFiles = Limits.maxBinaryFiles
 
     public init(podspecPath: String, sourceRoot: String, consumersPath: String? = nil,
                 subspecs: [String] = [], dependencyMapPath: String? = nil, mergeConsumers: Bool = false,
