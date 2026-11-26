@@ -4,7 +4,7 @@ public enum CLI {
     public static let version = "0.1.0"
 
     public static let helpText = """
-    pod2swiftpm \(version) - dry-run plan / staged Package.swift for a Swift-only JSON podspec
+    pod2swiftpm \(version) - dry-run plan / staged Swift package for a reviewed JSON podspec
 
     USAGE
       pod2swiftpm plan     --podspec <spec.json> --source-root <dir> [options]

@@ -5,8 +5,8 @@ into a candidate Swift package. It does not modify Xcode projects or run CocoaPo
 
 - **`plan`**: Write a deterministic JSON graph, dependency closure, relative file list,
   actionable diagnostics and per-consumer wiring notes. No writes.
-- **`generate`**: Stage a new `Package.swift` and copy only selected Swift and resource
-  files. Refuse blockers, overwrites and an output inside the source tree.
+- **`generate`**: Stage a new `Package.swift` and copy only the selected sources, headers,
+  resources and xcframeworks. Refuse blockers, overwrites and an output inside the source tree.
 
 Unlike a project migration tool such as [PkgLift](https://github.com/Alexsvensson99/PkgLift),
 the focus here is generating and testing a local package that did not already have a valid
@@ -45,53 +45,79 @@ Exit codes: `0` okay (warnings allowed), `1` blocked with no output directory, `
 `3` input/output failure. Plans go to stdout. Each diagnostic includes severity, code,
 subject, message and remediation. Consumer wiring is always manual.
 
+Options for both commands:
+
+| Option | Meaning |
+| --- | --- |
+| `--consumers <file>` | `{"consumers":[{"target":"AppA","subspecs":["UI"]}]}`: which subspecs each app target uses; the plan reports the wiring per target |
+| `--merge-consumers` | With `--consumers`: stage the union when targets select different subspecs (each target is told what extra specs it receives) instead of refusing |
+| `--subspec <Name>` | Explicit selection without a consumers file (repeatable; nested names like `Core/Storage` work) |
+| `--dependency-map <file>` | Maps pods this pod depends on to Swift packages (below) |
+
+```json
+{"dependencies": {
+  "NetLayer": {"url": "https://example.com/netlayer.git", "product": "NetLayer"},
+  "Firebase/Analytics": {"url": "https://example.com/firebase.git", "product": "FirebaseAnalytics", "from": "10.0.0"},
+  "LocalKit": {"path": "../LocalKit", "product": "LocalKit"}
+}}
+```
+
+An entry may give `from`, `exact`, `upToNextMinor`, `range` (`["1.2.0", "2.0.0"]`), `branch` or
+`revision`. Without one, the podspec requirement is translated: `~> 5.0` -> `from: "5.0.0"`,
+`~> 2.1.3` -> `.upToNextMinor(from: "2.1.3")`, `= 1.2` -> `exact: "1.2.0"`,
+`>= 1.2, < 2.0` -> `"1.2.0"..<"2.0.0"`. A subspec dependency (`Firebase/Analytics`) uses its own
+entry or the root pod's. `package` overrides the identity derived from the url or path.
+
 ## How podspec attributes map
 
 | Podspec | Generated package |
 | --- | --- |
 | `name` | Package name (may contain `-`, `.` or `+`) |
-| `module_name`, or CocoaPods' derived name (`lottie-ios` -> `lottie_ios`) | Product, target and `Sources/<Module>/` |
-| `platforms` `ios`, `osx`/`macos`, `tvos`, `watchos`, `visionos` | `platforms: [.iOS("15.0"), .macOS("12.0"), ...]`, fixed order, `"15"` written as `"15.0"` |
-| `source_files` minus `exclude_files` | The selected `.swift` files, copied with their relative paths |
-| `resources`, `resource_bundles` | `.copy` resources in the target's single bundle (`Bundle.module`); merged bundles get a warning |
-| `frameworks`, `libraries` (root and selected subspecs) | `linkerSettings: [.linkedFramework(...), .linkedLibrary(...)]` |
-| `subspecs`, `default_subspecs`, same-pod `dependencies` | Which specs are selected; the selection compiles as one module |
-| `swift_version(s)`, `static_framework`, `testspecs`, `appspecs`, `preserve_paths` | Warning only; not carried over |
+| `module_name`, else CocoaPods' derived name from `header_dir` or `name` (`lottie-ios` -> `lottie_ios`) | Product and main target |
+| `platforms` `ios`, `osx`/`macos`, `tvos`, `watchos`, `visionos` | `platforms: [.iOS("15.0"), .macOS("12.0"), ...]`, fixed order, `"15"` written as `"15.0"`; a selected subspec's higher target raises it |
+| Swift `source_files` minus `exclude_files` | Swift target `<Module>`, files copied with their relative paths |
+| Objective-C / C / C++ sources and headers | C-family target: public headers in `include/<header_dir or Module>/` (`header_mappings_dir` keeps folders), private headers in place, `headerSearchPath`s so `#import "X.h"` keeps working |
+| Swift and Objective-C together | Targets `<Module>` and `<Module>ObjC`; a generated `_Pod2SwiftPMExports.swift` re-exports the Objective-C side so Swift code compiles unchanged |
+| `vendored_frameworks` (`.xcframework`) | `.binaryTarget` under `Binaries/`; internal relative symlinks are recreated; a binary-only pod with links, resources or dependencies gets a small wrapper target |
+| `resources`, `resource_bundles` | `.copy` for inert files and folders, `.process` for `.xcassets`, `.xib`, `.storyboard`, `.xcdatamodeld`, `.metal` and `.lproj`; `defaultLocalization` is set when localized; bundles merge into `Bundle.module` |
+| `frameworks`, `weak_frameworks`, `libraries`, `OTHER_LDFLAGS` | `linkerSettings` (SwiftPM cannot weak-link: a warning says so) |
+| `dependencies` on other pods | `.package(...)` and `.product(...)` through `--dependency-map` |
+| `pod_target_xcconfig`/`xcconfig`: `OTHER_SWIFT_FLAGS`, `SWIFT_ACTIVE_COMPILATION_CONDITIONS`, `GCC_PREPROCESSOR_DEFINITIONS`, `OTHER_CFLAGS`, language standards, `SWIFT_VERSION`; `compiler_flags` `-D` | `.define(...)` in Swift or C settings, `cLanguageStandard`/`cxxLanguageStandard`; `[config=Debug]` and `[sdk=...]` become conditions |
+| `swift_version(s)` | `swiftLanguageVersions: [.v5, .version("6")]` |
+| `ios: {...}`, `osx: {...}` blocks | `.when(platforms:)` on links, defines, dependencies and binaries; applied directly when the pod has one platform |
+| `subspecs` (three levels), `default_subspecs`, same-pod `dependencies` | Which specs are selected; ancestors' dependencies and settings are inherited, as in CocoaPods |
+| `static_framework`, `testspecs`, `appspecs`, `preserve_paths`, build settings the consumer decides | Warning only; not carried over |
 | Anything else | Blocker with a remediation (see below) |
 
-See the [conversion gallery](Fixtures/Conversions/README.md) for 22 recorded podspec ->
+See the [conversion gallery](Fixtures/Conversions/README.md) for 34 recorded podspec ->
 `Package.swift` conversions, convertible and refused, each checked by the test suite.
 
-## Supported subset
-
-A Swift-only pod for any mix of Apple platforms, with one level of subspecs, root/default
-selection, optional explicit selection where there are no root file/resource/dependency
-declarations, and same-pod subspec dependencies that are unpinned or pinned to the root version
-(`"1.0.0"` or `"= 1.0.0"`, as `s.version.to_s` exports it). With no default, root selection
-includes all top-level subspecs. Selected sources form one Swift module.
+## Supported subset and what still blocks
 
 File patterns follow CocoaPods' matching: `*` inside a segment (`*.swift`, `*Tests.swift`),
 `**/` for any depth, non-nested braces (`*.{h,m,swift}`), case-insensitive names, and a
 trailing `**` that behaves like `*`. A plain directory in `source_files` (`Sources/Kit` or
 `Sources/Kit/`) selects only its own top-level source files, as CocoaPods does; a warning says
-so. Alternatives that match nothing are fine as long as the whole pattern matches something.
+so. Files in `source_files` without a source extension (a README, an image) are skipped like
+Xcode skips them, and a `.metal` shader or `.xcdatamodeld` becomes a processed resource.
+Problems inside a subspec only block when that subspec is selected.
 
 **Equal dependency closures do not prove equal source files.** In a CocoaPods 1.16.2
 fixture, root and explicit-child consumers each resolved to Core and UI, but only the root
-consumer's pod target compiled the root source. This prototype conservatively blocks an
-explicit-only selection with root content (`E_EXPLICIT_ROOT_CONTENT`), and blocks different
-effective subspec sets across consumers. The positive demo has two root/default consumers,
-three Swift files, one text resource, and an unselected Extras subspec.
+consumer's pod target compiled the root source. This tool conservatively blocks a selection
+that leaves out a spec whose own files would otherwise be compiled (`E_EXPLICIT_ROOT_CONTENT`),
+and blocks different selections across consumers unless `--merge-consumers` is given.
 
-Unsupported declarations are blockers, including mixed languages, vendored binaries,
-custom xcconfig, compiler flags, weak frameworks, script phases, prepare commands, nested
-subspecs, unknown attributes, external dependencies, per-subspec platforms and platform-scoped
-blocks (`ios`, `osx`, ...). Asset catalogs, resource directories, storyboards, xibs and
-localisations are out of scope. Supported resources are inert files (text and data, images
-including `@2x`/`@3x`, fonts, audio, video, certificates and `PrivacyInfo.xcprivacy`) without
-colliding basenames. `.copy` stages them in SwiftPM's resource bundle; the tool does not
-rewrite legacy bundle lookups. The demo uses `Bundle.module` on SwiftPM and `Bundle.main` on
-CocoaPods.
+Still refused, each with a remediation: Objective-C that imports the generated
+`<Module>-Swift.h` (the module cannot be split), per-platform files (SwiftPM compiles one set
+of files everywhere), `vendored_libraries` and plain `.framework` bundles (wrap them in an
+`.xcframework`), `script_phases` and `prepare_command` (never executed), custom module maps
+and prefix headers, `requires_arc: false`, build settings that reference variables or have no
+SwiftPM equivalent (`HEADER_SEARCH_PATHS`, `-Xfrontend`, custom configurations),
+`user_target_xcconfig`, subspecs nested more than three levels, unmapped dependencies on other
+pods, `Info.plist` resources and resource name collisions. `.copy` keeps CocoaPods' flat
+bundle layout for files; the tool does not rewrite legacy bundle lookups (the demo uses
+`Bundle.module` on SwiftPM and `Bundle.main` on CocoaPods).
 
 ## Safety
 
@@ -100,10 +126,14 @@ any code found in inputs. [CocoaPods' `pod ipc spec`](https://github.com/CocoaPo
 is an optional export only for podspec Ruby you have independently reviewed and trust.
 
 Use a static trusted checkout and review the generated manifest and Swift sources before
-building. Paths are restricted to relative names made of `[A-Za-z0-9._+@-]` and bounded
-`*`, `**/` and brace patterns. Symlinks in selected paths, path traversal and unsafe names are rejected. The
-tool limits selected files, inspected paths and bytes; it checks file metadata around reads
-and rechecks the podspec before finalizing. These checks are not a sandbox for attacker-
+building. Podspec patterns are restricted to relative names made of `[A-Za-z0-9._+@-]` and
+bounded `*`, `**/` and brace patterns; files inside copied folders (asset catalogs,
+xcframeworks) may also contain spaces. Path traversal, unsafe names and symlinks are rejected;
+the only symlinks kept are relative links inside an `.xcframework` that resolve inside it,
+which are recreated, never followed. The tool limits selected files, xcframework files,
+inspected paths and bytes; it copies files by streaming, refuses to overwrite, checks file
+metadata around every copy, and rechecks the podspec before finalizing. A dependency map can
+only name `https://`, `ssh://` or `git@` URLs and relative paths, and nothing is fetched. These checks are not a sandbox for attacker-
 controlled or concurrently modified filesystems. No general Ruby or CocoaPods equivalence,
 Xcode auto-apply, Flutter, Capacitor or XcodeProj integration is claimed.
 
@@ -111,7 +141,8 @@ Xcode auto-apply, Flutter, Capacitor or XcodeProj integration is claimed.
 
 ```sh
 Scripts/verify.sh                     # unit tests, real CLI, manifest checks, resource smoke test,
-                                      # and a replay of every conversion in Fixtures/Conversions
+                                      # a replay of every conversion in Fixtures/Conversions, and a
+                                      # compile of the Objective-C conversions
 Scripts/verify.sh --ios               # also builds AppA and AppB via local SwiftPM
 Scripts/verify.sh --compare-cocoapods # also builds the separate legacy fixture
 ```
