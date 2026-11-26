@@ -1,10 +1,16 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
     {
       "effectiveSubspecs" : [
         "Lumen",
         "Lumen/Core",
         "Lumen/UI"
+      ],
+      "extraSubspecs" : [
+
       ],
       "matchesStagedPackage" : true,
       "product" : "Lumen",
@@ -24,6 +30,9 @@
         "Lumen/Core",
         "Lumen/UI"
       ],
+      "extraSubspecs" : [
+
+      ],
       "matchesStagedPackage" : true,
       "product" : "Lumen",
       "projectChanges" : [
@@ -38,13 +47,7 @@
     }
   ],
   "diagnostics" : [
-    {
-      "code" : "W_SWIFT_VERSION_NOT_ENFORCED",
-      "message" : "swift version declaration is not enforced in the manifest",
-      "remediation" : "The manifest does not set swiftLanguageVersions; verify the language mode manually.",
-      "severity" : "warning",
-      "subject" : "Lumen.swift_versions"
-    }
+
   ],
   "graph" : [
     {
@@ -52,6 +55,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -70,6 +76,14 @@
       "selected" : true,
       "sourcePatterns" : [
         "Lumen/Base/**/*.swift"
+      ],
+      "subspecs" : [
+        "Lumen/Core",
+        "Lumen/Extras",
+        "Lumen/UI"
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -77,6 +91,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -96,6 +113,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Lumen/Core/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -103,6 +126,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -122,6 +148,12 @@
       "selected" : false,
       "sourcePatterns" : [
         "Lumen/Extras/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -129,6 +161,9 @@
         "Lumen/Core"
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -148,12 +183,47 @@
       "selected" : true,
       "sourcePatterns" : [
         "Lumen/UI/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Lumen/Assets/palette.json",
+      "kind" : "file",
+      "to" : "Sources/Lumen/Lumen/Assets/palette.json"
+    },
+    {
+      "from" : "Lumen/Base/Internal/Clock.swift",
+      "kind" : "file",
+      "to" : "Sources/Lumen/Lumen/Base/Internal/Clock.swift"
+    },
+    {
+      "from" : "Lumen/Base/Lumen.swift",
+      "kind" : "file",
+      "to" : "Sources/Lumen/Lumen/Base/Lumen.swift"
+    },
+    {
+      "from" : "Lumen/Core/Store.swift",
+      "kind" : "file",
+      "to" : "Sources/Lumen/Lumen/Core/Store.swift"
+    },
+    {
+      "from" : "Lumen/UI/Banner.swift",
+      "kind" : "file",
+      "to" : "Sources/Lumen/Lumen/UI/Banner.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -183,15 +253,50 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Lumen",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Lumen",
-    "target" : "Lumen",
-    "targetPath" : "Sources/Lumen"
+    "productTargets" : [
+      "Lumen"
+    ],
+    "swiftLanguageVersions" : [
+      "5"
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Lumen",
+        "path" : "Sources/Lumen",
+        "resources" : [
+          {
+            "path" : "Lumen/Assets/palette.json",
+            "rule" : "copy"
+          }
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

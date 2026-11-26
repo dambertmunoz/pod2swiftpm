@@ -1,8 +1,14 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
     {
       "effectiveSubspecs" : [
         "orbit-ui"
+      ],
+      "extraSubspecs" : [
+
       ],
       "matchesStagedPackage" : true,
       "product" : "orbit_ui",
@@ -28,6 +34,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -44,12 +53,32 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/**/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Orbit.swift",
+      "kind" : "file",
+      "to" : "Sources/orbit_ui/Sources/Orbit.swift"
+    },
+    {
+      "from" : "Sources/Views/Ring.swift",
+      "kind" : "file",
+      "to" : "Sources/orbit_ui/Sources/Views/Ring.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -75,15 +104,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "orbit-ui",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "orbit_ui",
-    "target" : "orbit_ui",
-    "targetPath" : "Sources/orbit_ui"
+    "productTargets" : [
+      "orbit_ui"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "orbit_ui",
+        "path" : "Sources/orbit_ui",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

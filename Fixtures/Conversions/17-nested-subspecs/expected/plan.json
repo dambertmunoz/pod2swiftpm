@@ -1,0 +1,325 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ],
+      "subspecs" : [
+        "Nest/Core",
+        "Nest/Labs",
+        "Nest/UI"
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/Core",
+      "parent" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ],
+      "subspecs" : [
+        "Nest/Core/Storage",
+        "Nest/Core/Sync"
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/Core/Storage",
+      "parent" : "Nest/Core",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Storage/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/Core/Sync",
+      "parent" : "Nest/Core",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Sync/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/Labs",
+      "parent" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Labs/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+        "Nest/Core"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Nest/UI",
+      "parent" : "Nest",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/UI/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Sources/Core/Core.swift",
+      "kind" : "file",
+      "to" : "Sources/Nest/Sources/Core/Core.swift"
+    },
+    {
+      "from" : "Sources/Storage/Storage.swift",
+      "kind" : "file",
+      "to" : "Sources/Nest/Sources/Storage/Storage.swift"
+    },
+    {
+      "from" : "Sources/UI/UI.swift",
+      "kind" : "file",
+      "to" : "Sources/Nest/Sources/UI/UI.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Nest",
+    "name" : "Nest",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Nest.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Nest",
+    "Nest/Core",
+    "Nest/Core/Storage",
+    "Nest/UI"
+  ],
+  "sources" : [
+    "Sources/Core/Core.swift",
+    "Sources/Storage/Storage.swift",
+    "Sources/UI/UI.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Nest",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Nest",
+    "productTargets" : [
+      "Nest"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Nest",
+        "path" : "Sources/Nest",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

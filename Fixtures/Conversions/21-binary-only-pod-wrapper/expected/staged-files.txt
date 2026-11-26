@@ -1,0 +1,5 @@
+Binaries/Beam.xcframework/Info.plist
+Binaries/Beam.xcframework/ios-arm64/Beam.framework/Beam
+Package.swift
+Sources/BeamWrapper/PrivacyInfo.xcprivacy
+Sources/BeamWrapper/_Pod2SwiftPMExports.swift

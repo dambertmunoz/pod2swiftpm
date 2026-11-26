@@ -71,6 +71,14 @@ for case_dir in "$work"/Fixtures/Conversions/*/; do
             --out "$work/conversions/$name") > /dev/null
         cmp "$work/conversions/$name/Package.swift" "$case_dir/expected/Package.swift"
         swift package --package-path "$work/conversions/$name" dump-package > /dev/null
+        # The Objective-C layouts (header folders, search paths, the Swift re-export) are
+        # only proven by compiling; these two fixtures build on the macOS host.
+        case "$name" in
+            18-mixed-swift-objc-split|19-objc-only-pod)
+                swift build --package-path "$work/conversions/$name" > "$work/conversions/$name.build.log" 2>&1 \
+                    || { tail -40 "$work/conversions/$name.build.log" >&2; exit 1; }
+                printf 'conversion %s: compiled\n' "$name" ;;
+        esac
     else
         test "$code" -eq 1
     fi

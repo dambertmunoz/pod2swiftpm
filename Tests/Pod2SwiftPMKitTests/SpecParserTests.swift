@@ -65,9 +65,14 @@ final class SpecParserTests: XCTestCase {
             (["platforms": ["ios": "15.0", "android": "8.0"]], ["E_PLATFORM_UNSUPPORTED"]),
             (["platforms": [String: Any]()], ["E_PLATFORM_UNSUPPORTED"]),
             (["platforms": "ios"], ["E_PLATFORM_UNSUPPORTED", "E_SPEC_INVALID"]),
-            (["ios": ["frameworks": "UIKit"]], ["E_PLATFORM_OVERRIDE"]),
-            (["osx": ["source_files": "Mac/*.swift"]], ["E_PLATFORM_OVERRIDE"]),
-            (["subspecs": [["name": "UI", "platforms": ["ios": "16.0"]]]], ["E_PLATFORM_OVERRIDE"]),
+            (["platforms": ["ios": "15.0", "osx": "12.0"], "osx": ["source_files": "Mac/*.swift"]], ["E_PLATFORM_OVERRIDE"]),
+            (["platforms": ["ios": "15.0", "osx": "12.0"], "ios": ["ios": ["frameworks": "UIKit"]]], ["E_PLATFORM_OVERRIDE"]),
+            (["subspecs": [["name": "UI", "platforms": ["osx": "12.0"]]]], ["E_PLATFORM_OVERRIDE"]),
+            // These convert: a block for the only platform applies, an undeclared platform's
+            // block never applies, and a subspec may raise a deployment target.
+            (["ios": ["frameworks": "UIKit", "source_files": "Lib/*.swift"]], []),
+            (["osx": ["source_files": "Mac/*.swift"]], []),
+            (["subspecs": [["name": "UI", "platforms": ["ios": "16.0"]]]], []),
         ]
         for (extra, expected) in cases {
             let (_, diags) = parseSpec(rootSpec(extra))
@@ -98,15 +103,17 @@ final class SpecParserTests: XCTestCase {
     }
 
     func testDependencyClassification() {
-        let (_, diags) = parseSpec(rootSpec([
-            "dependencies": ["Pod": [], "NetLayer": ["~> 5.0"], "has space": [], "Pod/Core/Deep": []],
+        let (pod, diags) = parseSpec(rootSpec([
+            "dependencies": ["Pod": [], "NetLayer": ["~> 5.0"], "has space": [], "Pod/Core/Deep": [], "Pod/A/B/C/D": []],
         ]))
         XCTAssertEqual(diags.filter { $0.severity == .blocker }.map { "\($0.code) \($0.subject)" }, [
             "E_EXTERNAL_DEPENDENCY Pod.dependencies",             // unsafe name is not echoed
-            "E_EXTERNAL_DEPENDENCY Pod.dependencies.NetLayer",
             "E_INTERNAL_REQUIREMENT Pod.dependencies.Pod",
-            "E_NESTED_SUBSPECS Pod.dependencies.Pod/Core/Deep",
+            "E_NESTED_SUBSPECS Pod.dependencies.Pod/A/B/C/D",
         ])
+        // Other pods are resolved later through --dependency-map, and only if the spec is selected.
+        XCTAssertEqual(pod?.root.externalDependencies, [ExternalDependency(name: "NetLayer", requirements: ["~> 5.0"], platform: nil)])
+        XCTAssertEqual(pod?.root.dependencies, ["Pod/Core/Deep"])
         let (_, wrongType) = parseSpec(rootSpec(["dependencies": ["NetLayer"]]))
         XCTAssertEqual(blockerCodes(wrongType), ["E_SPEC_INVALID"])
     }
@@ -116,8 +123,8 @@ final class SpecParserTests: XCTestCase {
     func testFrameworksAndLibraries() throws {
         let (pod, diags) = parseSpec(rootSpec(["frameworks": "UIKit", "libraries": ["z", "c++", "sqlite3"]]))
         XCTAssertEqual(blockerCodes(diags), [])
-        XCTAssertEqual(pod?.nodes["Pod"]?.frameworks, ["UIKit"])
-        XCTAssertEqual(pod?.nodes["Pod"]?.libraries, ["z", "c++", "sqlite3"])
+        XCTAssertEqual(pod?.nodes["Pod"]?.frameworks.map { $0.name }, ["UIKit"])
+        XCTAssertEqual(pod?.nodes["Pod"]?.libraries.map { $0.name }, ["z", "c++", "sqlite3"])
 
         let invalid: [[String: Any]] = [
             ["frameworks": ["UIKit", "Core Data"]],
@@ -130,8 +137,10 @@ final class SpecParserTests: XCTestCase {
             let (_, d) = parseSpec(rootSpec(extra))
             XCTAssertEqual(blockerCodes(d), ["E_SPEC_INVALID"], "\(extra)")
         }
-        let (_, weak) = parseSpec(rootSpec(["weak_frameworks": "SwiftUI"]))
-        XCTAssertEqual(blockerCodes(weak), ["E_SPEC_UNSUPPORTED_ATTRIBUTE"], "SwiftPM cannot weak-link")
+        let (weakPod, weak) = parseSpec(rootSpec(["weak_frameworks": "SwiftUI"]))
+        XCTAssertEqual(blockerCodes(weak), [])
+        XCTAssertEqual(warningCodes(weak), ["W_WEAK_FRAMEWORK_LINKED"], "SwiftPM cannot weak-link")
+        XCTAssertEqual(weakPod?.root.frameworks.map { $0.name }, ["SwiftUI"])
     }
 
     // MARK: Resources and files
@@ -168,26 +177,25 @@ final class SpecParserTests: XCTestCase {
         XCTAssertNotNil(pod)
         XCTAssertEqual(blockerCodes(diags), [])
         XCTAssertEqual(Set(warningCodes(diags)), [
-            "W_TEST_SPECS_IGNORED", "W_APP_SPECS_IGNORED", "W_PRESERVE_PATHS_IGNORED",
-            "W_SWIFT_VERSION_NOT_ENFORCED", "W_STATIC_FRAMEWORK_IGNORED",
+            "W_TEST_SPECS_IGNORED", "W_APP_SPECS_IGNORED", "W_PRESERVE_PATHS_IGNORED", "W_STATIC_FRAMEWORK_IGNORED",
         ])
+        XCTAssertEqual(pod?.root.swiftVersions, ["5"], "swift_versions now become swiftLanguageVersions")
     }
 
     func testRefusedAttributesHaveSpecificCodes() {
         let cases: [(String, Any, String)] = [
             ("prepare_command", "make", "E_PREPARE_COMMAND"),
             ("script_phases", [["name": "x", "script": "y"]], "E_SCRIPT_PHASE"),
-            ("vendored_frameworks", "Core.xcframework", "E_VENDORED_BINARY"),
             ("vendored_libraries", "libcore.a", "E_VENDORED_BINARY"),
-            ("pod_target_xcconfig", ["OTHER_SWIFT_FLAGS": "-DX"], "E_CUSTOM_XCCONFIG"),
+            ("pod_target_xcconfig", ["OTHER_SWIFT_FLAGS": "-enable-testing"], "E_CUSTOM_XCCONFIG"),
+            ("pod_target_xcconfig", ["HEADER_SEARCH_PATHS": "$(PODS_ROOT)/x"], "E_CUSTOM_XCCONFIG"),
             ("user_target_xcconfig", ["A": "B"], "E_CUSTOM_XCCONFIG"),
-            ("public_header_files", "Lib/*.h", "E_OBJC_HEADERS"),
             ("module_map", "Lib/module.modulemap", "E_OBJC_HEADERS"),
             ("prefix_header_file", "Lib/Prefix.pch", "E_OBJC_HEADERS"),
             ("requires_arc", false, "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
-            ("compiler_flags", "-DDEBUG", "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
+            ("compiler_flags", "-O3", "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
+            ("compiler_flags", "-fno-objc-arc", "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
             ("info_plist", ["A": "B"], "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
-            ("tvos", ["frameworks": "TVUIKit"], "E_PLATFORM_OVERRIDE"),
         ]
         for (key, value, code) in cases {
             let (_, diags) = parseSpec(rootSpec([key: value]))
@@ -204,19 +212,18 @@ final class SpecParserTests: XCTestCase {
             "subspecs": [["name": "Core-Swift"], ["name": "UI"]],
         ]))
         XCTAssertEqual(blockerCodes(ok), [])
-        XCTAssertEqual(pod?.topLevel, ["Pod/Core-Swift", "Pod/UI"])
-        XCTAssertEqual(pod?.defaultSubspecs, ["Pod/UI", "Pod/Core-Swift"])
+        XCTAssertEqual(pod?.root.children, ["Pod/Core-Swift", "Pod/UI"])
+        XCTAssertEqual(pod?.root.defaultSubspecs, ["Pod/UI", "Pod/Core-Swift"])
 
         let (none, _) = parseSpec(rootSpec(["default_subspecs": "none", "subspecs": [["name": "UI"]]]))
-        XCTAssertEqual(none?.defaultSubspecs, [], "`:none` exports as \"none\"")
+        XCTAssertEqual(none?.root.defaultSubspecs, [], "`:none` exports as \"none\"")
 
         let cases: [([String: Any], String)] = [
             (["subspecs": [["name": "UI"], ["name": "UI"]]], "E_SPEC_INVALID"),
             (["subspecs": [["source_files": "x.swift"]]], "E_SPEC_INVALID"),
             (["subspecs": ["UI"]], "E_SPEC_INVALID"),
-            (["subspecs": [["name": "UI", "subspecs": [["name": "Deep"]]]]], "E_NESTED_SUBSPECS"),
-            (["subspecs": [["name": "UI", "default_subspecs": "none"]]], "E_SPEC_UNSUPPORTED_ATTRIBUTE"),
-            (["default_subspecs": ["Not/A/Name"]], "E_UNKNOWN_SUBSPEC"),
+            (["subspecs": [["name": "A", "subspecs": [["name": "B", "subspecs": [["name": "C", "subspecs": [["name": "D"]]]]]]]]], "E_NESTED_SUBSPECS"),
+            (["default_subspecs": ["A/B/C/D/E"]], "E_UNKNOWN_SUBSPEC"),
             (["subspecs": Array(repeating: ["name": "X"], count: 101)], "E_FILE_CAP"),
         ]
         for (extra, code) in cases {
@@ -244,7 +251,7 @@ final class SpecParserTests: XCTestCase {
             #"[{"target":"A"}]"#,
             #"{"consumers":[{"target":"App.Main"}]}"#,
             #"{"consumers":[{"target":"A","subspecs":[1]}]}"#,
-            #"{"consumers":[{"target":"A","subspecs":["a/b/c"]}]}"#,
+            #"{"consumers":[{"target":"A","subspecs":["a/b/c/d/e"]}]}"#,
             #"{"consumers":[{"target":"A","linkage":"static"}]}"#,
             #"{"consumers":[{"target":"A"},{"target":"A"}]}"#,
             "{\"consumers\":[\(many)]}",

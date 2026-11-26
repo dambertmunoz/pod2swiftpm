@@ -26,7 +26,7 @@ final class ConversionFixtureTests: XCTestCase {
         if let text = try? String(contentsOf: dir.appendingPathComponent("args.txt"), encoding: .utf8) {
             var previous = ""
             for line in text.split(separator: "\n").map(String.init) where !line.isEmpty {
-                args.append(previous == "--consumers" ? dir.appendingPathComponent(line).path : line)
+                args.append(["--consumers", "--dependency-map"].contains(previous) ? dir.appendingPathComponent(line).path : line)
                 previous = line
             }
         }
@@ -47,7 +47,7 @@ final class ConversionFixtureTests: XCTestCase {
 
     func testEveryConversionMatchesItsGoldenFiles() throws {
         let cases = try caseDirectories()
-        XCTAssertGreaterThanOrEqual(cases.count, 20)
+        XCTAssertGreaterThanOrEqual(cases.count, 34)
         let scratch = try Scratch()
         for dir in cases {
             let name = dir.lastPathComponent
@@ -83,11 +83,18 @@ final class ConversionFixtureTests: XCTestCase {
             golden(manifest, manifestFile, name)
             golden((staged.stagedFiles ?? []).joined(separator: "\n") + "\n", stagedFile, name)
 
-            // Every staged source and resource is a byte-for-byte copy of the input.
-            let module = try XCTUnwrap(staged.pod?.module)
-            for rel in staged.sources + staged.resources {
-                XCTAssertEqual(try Data(contentsOf: outDir.appendingPathComponent("Sources/\(module)/\(rel)")),
-                               try Data(contentsOf: dir.appendingPathComponent("pod/\(rel)")), "\(name): \(rel)")
+            // Every staged file is a byte-for-byte copy of its input; symlinks keep their target.
+            for entry in staged.layout {
+                let dest = outDir.appendingPathComponent(entry.to)
+                switch entry.kind {
+                case "file":
+                    XCTAssertEqual(try Data(contentsOf: dest), try Data(contentsOf: dir.appendingPathComponent("pod/\(entry.from ?? "")")),
+                                   "\(name): \(entry.to)")
+                case "symlink":
+                    XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: dest.path), entry.link, "\(name): \(entry.to)")
+                default:
+                    XCTAssertTrue(try String(contentsOf: dest, encoding: .utf8).contains("@_exported import"), "\(name): \(entry.to)")
+                }
             }
         }
     }

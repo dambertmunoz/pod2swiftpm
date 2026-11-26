@@ -1,0 +1,224 @@
+{
+  "binaries" : [
+    "Frameworks/RadarCore.xcframework/Info.plist",
+    "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/Headers/RadarCore.h",
+    "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/Info.plist",
+    "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/Modules/module.modulemap",
+    "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/RadarCore",
+    "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/RadarCore",
+    "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Resources",
+    "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/RadarCore",
+    "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/Resources/Info.plist",
+    "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/Current"
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Radar",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+        "Frameworks/*.xcframework"
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Frameworks/RadarCore.xcframework/Info.plist",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/Info.plist"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/Headers/RadarCore.h",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/Headers/RadarCore.h"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/Info.plist",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/Info.plist"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/Modules/module.modulemap",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/Modules/module.modulemap"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/ios-arm64/RadarCore.framework/RadarCore",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/RadarCore"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/RadarCore",
+      "kind" : "symlink",
+      "link" : "Versions/Current/RadarCore",
+      "to" : "Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/RadarCore"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Resources",
+      "kind" : "symlink",
+      "link" : "Versions/Current/Resources",
+      "to" : "Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Resources"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/RadarCore",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/RadarCore"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/Resources/Info.plist",
+      "kind" : "file",
+      "to" : "Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/Resources/Info.plist"
+    },
+    {
+      "from" : "Frameworks/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/Current",
+      "kind" : "symlink",
+      "link" : "A",
+      "to" : "Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/Current"
+    },
+    {
+      "from" : "Sources/Radar.swift",
+      "kind" : "file",
+      "to" : "Sources/Radar/Sources/Radar.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Radar",
+    "name" : "Radar",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "version" : "4.0.0"
+  },
+  "podspecFile" : "Radar.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Radar"
+  ],
+  "sources" : [
+    "Sources/Radar.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Radar",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "product" : "Radar",
+    "productTargets" : [
+      "Radar"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+          {
+            "target" : "RadarCore"
+          }
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Radar",
+        "path" : "Sources/Radar",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      },
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "binary",
+        "linkerSettings" : [
+
+        ],
+        "name" : "RadarCore",
+        "path" : "Binaries/RadarCore.xcframework",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

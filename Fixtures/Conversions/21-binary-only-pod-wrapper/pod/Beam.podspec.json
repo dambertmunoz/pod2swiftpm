@@ -1,0 +1,26 @@
+{
+  "name": "Beam",
+  "version": "1.2.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 21-binary-only-pod-wrapper.",
+  "homepage": "https://example.invalid/beam",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.2.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "vendored_frameworks": "Beam.xcframework",
+  "frameworks": [
+    "CoreBluetooth"
+  ],
+  "resource_bundles": {
+    "Beam_Privacy": "PrivacyInfo.xcprivacy"
+  }
+}

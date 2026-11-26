@@ -1,0 +1,229 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_DEFAULT_ALL_SUBSPECS",
+      "message" : "no default_subspecs; all of its subspecs are selected",
+      "remediation" : "No default_subspecs: CocoaPods installs all subspecs. Add default_subspecs or request subspecs explicitly to narrow.",
+      "severity" : "warning",
+      "subject" : "Vista"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_PLATFORM_BLOCK_UNUSED",
+      "message" : "the pod does not declare platform 'tvos'; this block never applies",
+      "remediation" : "Remove the block, or declare that platform in the root `platforms`.",
+      "severity" : "warning",
+      "subject" : "Vista.tvos"
+    },
+    {
+      "code" : "W_PLATFORM_RAISED",
+      "message" : "ios deployment target raised to 17.0 for the whole package",
+      "remediation" : "The whole package now requires the subspec's deployment target; check that every consumer supports it.",
+      "severity" : "warning",
+      "subject" : "Vista/Widgets.platforms"
+    },
+    {
+      "code" : "W_PLATFORM_RAISED",
+      "message" : "osx deployment target raised to 14.0 for the whole package",
+      "remediation" : "The whole package now requires the subspec's deployment target; check that every consumer supports it.",
+      "severity" : "warning",
+      "subject" : "Vista/Widgets.platforms"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+        "AppKit",
+        "UIKit"
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Vista",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ],
+      "subspecs" : [
+        "Vista/Widgets"
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Vista/Widgets",
+      "parent" : "Vista",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Widgets/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Sources/Vista.swift",
+      "kind" : "file",
+      "to" : "Sources/Vista/Sources/Vista.swift"
+    },
+    {
+      "from" : "Widgets/Widget.swift",
+      "kind" : "file",
+      "to" : "Sources/Vista/Widgets/Widget.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Vista",
+    "name" : "Vista",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Vista.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Vista",
+    "Vista/Widgets"
+  ],
+  "sources" : [
+    "Sources/Vista.swift",
+    "Widgets/Widget.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Vista",
+    "platforms" : {
+      "ios" : "17.0",
+      "osx" : "14.0"
+    },
+    "product" : "Vista",
+    "productTargets" : [
+      "Vista"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+          {
+            "kind" : "linkedFramework",
+            "name" : "AppKit",
+            "platforms" : [
+              "osx"
+            ]
+          },
+          {
+            "kind" : "linkedFramework",
+            "name" : "UIKit",
+            "platforms" : [
+              "ios"
+            ]
+          }
+        ],
+        "name" : "Vista",
+        "path" : "Sources/Vista",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+          {
+            "configuration" : "debug",
+            "kind" : "define",
+            "name" : "VISTA_DEBUG"
+          },
+          {
+            "kind" : "define",
+            "name" : "VISTA_TOUCH",
+            "platforms" : [
+              "ios"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

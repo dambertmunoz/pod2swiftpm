@@ -1,4 +1,7 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
@@ -21,6 +24,9 @@
         "Sources/Internal",
         "Sources/Quill/Debug{Menu,Overlay}.swift"
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -37,12 +43,32 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/**/*.{h,m,swift}"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Quill/Editor/Editor.swift",
+      "kind" : "file",
+      "to" : "Sources/Quill/Sources/Quill/Editor/Editor.swift"
+    },
+    {
+      "from" : "Sources/Quill/Quill.swift",
+      "kind" : "file",
+      "to" : "Sources/Quill/Sources/Quill/Quill.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -68,15 +94,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Quill",
+    "platforms" : {
+      "ios" : "16.0"
+    },
     "product" : "Quill",
-    "target" : "Quill",
-    "targetPath" : "Sources/Quill"
+    "productTargets" : [
+      "Quill"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Quill",
+        "path" : "Sources/Quill",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

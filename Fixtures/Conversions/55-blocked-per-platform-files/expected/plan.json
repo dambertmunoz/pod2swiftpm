@@ -1,0 +1,99 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_PLATFORM_OVERRIDE",
+      "message" : "per-platform 'source_files' has no SwiftPM equivalent; one target compiles the same files on every platform",
+      "remediation" : "SwiftPM compiles one set of files for every platform. Move per-platform files into separate pods or subspecs, or guard the code with #if os(...).",
+      "severity" : "blocker",
+      "subject" : "Prism2.ios.source_files"
+    },
+    {
+      "code" : "E_PLATFORM_OVERRIDE",
+      "message" : "per-platform 'resources' has no SwiftPM equivalent; one target compiles the same files on every platform",
+      "remediation" : "SwiftPM compiles one set of files for every platform. Move per-platform files into separate pods or subspecs, or guard the code with #if os(...).",
+      "severity" : "blocker",
+      "subject" : "Prism2.osx.resources"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prism2",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Shared/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Prism2",
+    "name" : "Prism2",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Prism2.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Prism2"
+  ],
+  "sources" : [
+    "Sources/Shared/Prism.swift"
+  ],
+  "status" : "blocked"
+}

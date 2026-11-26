@@ -1,0 +1,123 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_GLOB_UNSUPPORTED",
+      "message" : "unsupported glob syntax ('?', '[...]' or misplaced braces)",
+      "remediation" : "Supported globs: '*' inside a segment (e.g. '*.swift', '*Tests.swift'), '**/' and non-nested braces such as '*.{swift,txt}'. Replace '?', '[...]' and nested braces with explicit patterns.",
+      "severity" : "blocker",
+      "subject" : "Shadow.source_files"
+    },
+    {
+      "code" : "E_PATH_UNSAFE",
+      "message" : "'.' or '..' segment escapes or aliases the root",
+      "remediation" : "Use relative paths inside the source root made of [A-Za-z0-9._+@-] with no '..', hidden segments, absolute paths, spaces or backslashes.",
+      "severity" : "blocker",
+      "subject" : "Shadow.source_files"
+    },
+    {
+      "code" : "E_PATH_UNSAFE",
+      "message" : "a glob matched a name outside the safe literal path grammar",
+      "remediation" : "Use relative paths inside the source root made of [A-Za-z0-9._+@-] with no '..', hidden segments, absolute paths, spaces or backslashes.",
+      "severity" : "blocker",
+      "subject" : "Shadow.source_files"
+    },
+    {
+      "code" : "E_PATH_UNSAFE",
+      "message" : "absolute path",
+      "remediation" : "Use relative paths inside the source root made of [A-Za-z0-9._+@-] with no '..', hidden segments, absolute paths, spaces or backslashes.",
+      "severity" : "blocker",
+      "subject" : "Shadow.source_files"
+    },
+    {
+      "code" : "E_PATH_UNSAFE",
+      "message" : "hidden path segment",
+      "remediation" : "Use relative paths inside the source root made of [A-Za-z0-9._+@-] with no '..', hidden segments, absolute paths, spaces or backslashes.",
+      "severity" : "blocker",
+      "subject" : "Shadow.source_files"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Shadow",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "<unsupported-pattern>",
+        "<unsupported-pattern>",
+        "<unsupported-pattern>",
+        "<unsupported-pattern>",
+        "Sources/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Shadow",
+    "name" : "Shadow",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Shadow.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Shadow"
+  ],
+  "sources" : [
+    "Sources/Shadow.swift"
+  ],
+  "status" : "blocked"
+}

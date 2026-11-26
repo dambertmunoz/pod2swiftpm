@@ -1,0 +1,235 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_DEFAULT_LOCALIZATION",
+      "message" : "defaultLocalization set to 'en' for the localized resources; review it",
+      "remediation" : "SwiftPM needs a default localization for .lproj resources. Change defaultLocalization in Package.swift if another language is the development language.",
+      "severity" : "warning",
+      "subject" : "resources"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Atelier",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+        "Resources/*.lproj",
+        "Resources/*.{xib,storyboard}",
+        "Resources/Legal.strings",
+        "Resources/Media.xcassets",
+        "Resources/Model.xcdatamodeld",
+        "Resources/Sounds"
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Resources/Card.xib",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Card.xib"
+    },
+    {
+      "from" : "Resources/Legal.strings",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Legal.strings"
+    },
+    {
+      "from" : "Resources/Main.storyboard",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Main.storyboard"
+    },
+    {
+      "from" : "Resources/Media.xcassets/Brand Logo.imageset/Contents.json",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Media.xcassets/Brand Logo.imageset/Contents.json"
+    },
+    {
+      "from" : "Resources/Media.xcassets/Contents.json",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Media.xcassets/Contents.json"
+    },
+    {
+      "from" : "Resources/Model.xcdatamodeld/Model.xcdatamodel/contents",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Model.xcdatamodeld/Model.xcdatamodel/contents"
+    },
+    {
+      "from" : "Resources/Sounds/Ambient/rain.m4a",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Sounds/Ambient/rain.m4a"
+    },
+    {
+      "from" : "Resources/Sounds/tap.caf",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/Sounds/tap.caf"
+    },
+    {
+      "from" : "Resources/en.lproj/Localizable.strings",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/en.lproj/Localizable.strings"
+    },
+    {
+      "from" : "Resources/es.lproj/Localizable.strings",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Resources/es.lproj/Localizable.strings"
+    },
+    {
+      "from" : "Sources/Atelier.swift",
+      "kind" : "file",
+      "to" : "Sources/Atelier/Sources/Atelier.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Atelier",
+    "name" : "Atelier",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Atelier.podspec.json",
+  "resources" : [
+    "Resources/Card.xib",
+    "Resources/Legal.strings",
+    "Resources/Main.storyboard",
+    "Resources/Media.xcassets/Brand Logo.imageset/Contents.json",
+    "Resources/Media.xcassets/Contents.json",
+    "Resources/Model.xcdatamodeld/Model.xcdatamodel/contents",
+    "Resources/Sounds/Ambient/rain.m4a",
+    "Resources/Sounds/tap.caf",
+    "Resources/en.lproj/Localizable.strings",
+    "Resources/es.lproj/Localizable.strings"
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Atelier"
+  ],
+  "sources" : [
+    "Sources/Atelier.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "defaultLocalization" : "en",
+    "dependencies" : [
+
+    ],
+    "name" : "Atelier",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Atelier",
+    "productTargets" : [
+      "Atelier"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Atelier",
+        "path" : "Sources/Atelier",
+        "resources" : [
+          {
+            "path" : "Resources/Card.xib",
+            "rule" : "process"
+          },
+          {
+            "path" : "Resources/Legal.strings",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/Main.storyboard",
+            "rule" : "process"
+          },
+          {
+            "path" : "Resources/Media.xcassets",
+            "rule" : "process"
+          },
+          {
+            "path" : "Resources/Model.xcdatamodeld",
+            "rule" : "process"
+          },
+          {
+            "path" : "Resources/Sounds",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/en.lproj",
+            "rule" : "process"
+          },
+          {
+            "path" : "Resources/es.lproj",
+            "rule" : "process"
+          }
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

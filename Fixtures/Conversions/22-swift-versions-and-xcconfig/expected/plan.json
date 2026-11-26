@@ -1,0 +1,166 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_XCCONFIG_IGNORED",
+      "message" : "'DEFINES_MODULE' is decided by the consuming project or SwiftPM and is not carried over",
+      "remediation" : "Set the build setting in the consuming project if it still matters.",
+      "severity" : "warning",
+      "subject" : "Tempo.pod_target_xcconfig.DEFINES_MODULE"
+    },
+    {
+      "code" : "W_XCCONFIG_IGNORED",
+      "message" : "'-ObjC' is not needed: SwiftPM links package code as object files",
+      "remediation" : "Set the build setting in the consuming project if it still matters.",
+      "severity" : "warning",
+      "subject" : "Tempo.pod_target_xcconfig.OTHER_LDFLAGS"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+        "Network"
+      ],
+      "libraries" : [
+        "z"
+      ],
+      "name" : "Tempo",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Sources/Tempo.swift",
+      "kind" : "file",
+      "to" : "Sources/Tempo/Sources/Tempo.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Tempo",
+    "name" : "Tempo",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "3.1.0"
+  },
+  "podspecFile" : "Tempo.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Tempo"
+  ],
+  "sources" : [
+    "Sources/Tempo.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Tempo",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Tempo",
+    "productTargets" : [
+      "Tempo"
+    ],
+    "swiftLanguageVersions" : [
+      "5",
+      "6"
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+          {
+            "kind" : "linkedFramework",
+            "name" : "Network"
+          },
+          {
+            "kind" : "linkedLibrary",
+            "name" : "z"
+          }
+        ],
+        "name" : "Tempo",
+        "path" : "Sources/Tempo",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+          {
+            "kind" : "define",
+            "name" : "TEMPO_FAST"
+          },
+          {
+            "kind" : "define",
+            "name" : "TEMPO_SAFE"
+          },
+          {
+            "configuration" : "debug",
+            "kind" : "define",
+            "name" : "TEMPO_VERBOSE"
+          }
+        ]
+      }
+    ]
+  }
+}

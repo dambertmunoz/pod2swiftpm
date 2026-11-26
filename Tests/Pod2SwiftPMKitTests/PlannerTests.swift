@@ -40,8 +40,7 @@ final class PlannerTests: XCTestCase {
             XCTAssertEqual(diagnostics(plan, "E_PATH_MISSING").map { $0.message }, ["'\(pattern)': matched no files"], pattern)
         }
         let literal = try s.plan(spec: spec(["source_files": "Sources/Missing.swift"]))
-        XCTAssertEqual(diagnostics(literal, "E_PATH_MISSING").map { $0.message },
-                       ["'Sources/Missing.swift': 'Sources/Missing.swift' does not exist"])
+        XCTAssertEqual(diagnostics(literal, "E_PATH_MISSING").map { $0.message }, ["'Sources/Missing.swift' does not exist"])
     }
 
     func testBraceAlternativesThatDoNotExistAreFine() throws {
@@ -122,9 +121,10 @@ final class PlannerTests: XCTestCase {
     func testTreeNamesOutsideTheSafeGrammarAreNotEchoed() throws {
         let s = try Scratch()
         try s.write("Lib/A.swift")
-        try s.mkdir("Assets/é-dir")
+        try s.write("Assets/é-dir/a.txt")
         let plan = try s.plan(spec: spec(["source_files": "Lib/A.swift", "resources": "Assets/*"]))
-        XCTAssertEqual(diagnostics(plan, "E_RESOURCE_DIRECTORY").map { $0.message }, ["'<unsafe-name>' is a directory"])
+        XCTAssertEqual(diagnostics(plan, "E_PATH_UNSAFE").map { $0.message },
+                       ["a glob matched a directory name outside the safe literal path grammar"])
         XCTAssertFalse(try PlanEncoder.encode(plan).contains("é"))
     }
 
@@ -132,14 +132,15 @@ final class PlannerTests: XCTestCase {
 
     func testTraversalCapStopsLargeTrees() throws {
         let s = try Scratch()
-        try s.mkdir("Lib")
-        for i in 0..<3000 {
-            FileManager.default.createFile(atPath: s.src.appendingPathComponent("Lib/F\(i).swift").path, contents: nil)
-        }
-        let plan = try s.plan(spec: spec(["source_files": "Lib/**/*.swift"]))
+        for i in 0..<60 { try s.write("Lib/Sub\(i % 6)/F\(i).swift") }
+        var options = try s.options(spec: spec(["source_files": "Lib/**/*.swift"]))
+        options.maxVisited = 50
+        let plan = try Planner.plan(options)
         XCTAssertTrue(diagnostics(plan, "E_FILE_CAP").map { $0.message }
-                        .contains("directory traversal limit (\(SourceTree.maxVisited)) exceeded"), "\(plan.diagnostics)")
+                        .contains("directory traversal limit (50) exceeded"), "\(plan.diagnostics)")
         XCTAssertEqual(plan.status, "blocked")
+        options.maxVisited = Limits.maxVisited
+        XCTAssertEqual(try Planner.plan(options).status, "ok", "the default budget is far above a normal pod")
     }
 
     func testLiteralsThatDifferOnlyInCaseBlockInsteadOfFailingMidCopy() throws {
@@ -168,14 +169,15 @@ final class PlannerTests: XCTestCase {
         XCTAssertEqual(diagnostics(plan, "W_SOURCE_DIRECTORY_EXPANDED").count, 2)
     }
 
-    func testDirectorySourceStillCatchesObjectiveC() throws {
+    func testDirectorySourcePicksUpObjectiveCAndSplitsTheModule() throws {
         let s = try Scratch()
         try s.write("Sources/Kit.swift")
         try s.write("Sources/Bridge.h")
         try s.write("Sources/Bridge.m")
         let plan = try s.plan(spec: spec(["source_files": "Sources"]))
-        XCTAssertEqual(diagnostics(plan, "E_MIXED_LANGUAGE").map { $0.message },
-                       ["'Sources/Bridge.h' is not Swift", "'Sources/Bridge.m' is not Swift"])
+        XCTAssertEqual(plan.status, "ok", "\(plan.diagnostics)")
+        XCTAssertEqual(plan.swiftPackage?.targets.map { "\($0.name):\($0.kind)" }, ["Kit:swift", "KitObjC:clang"])
+        XCTAssertEqual(diagnostics(plan, "W_MIXED_LANGUAGE_SPLIT").count, 1)
     }
 
     func testDirectoryWithoutTopLevelSourcesBlocks() throws {
@@ -273,27 +275,38 @@ final class PlannerTests: XCTestCase {
         XCTAssertTrue(plan.resources.contains("Res/star@3x.png"))
     }
 
-    func testBuildProcessedResourcesAreRefused() throws {
+    func testBuildProcessedResourcesAreProcessed() throws {
         let s = try Scratch()
         try s.write("Lib/A.swift")
         try s.write("Res/Main.storyboard")
         try s.write("Res/Cell.xib")
-        try s.write("Res/Localizable.strings")
+        try s.write("Res/Loose.strings")
         try s.write("Res/Info.plist")
         try s.write("Res/Media.xcassets/Contents.json", "{}")
-        let plan = try s.plan(spec: spec(["source_files": "Lib/*.swift", "resources": ["Res/*.{storyboard,xib,strings}", "Res/Info.plist", "Res/Media.xcassets"]]))
-        XCTAssertEqual(diagnostics(plan, "E_RESOURCE_TYPE").count, 4)
-        XCTAssertEqual(diagnostics(plan, "E_RESOURCE_DIRECTORY").map { $0.message }, ["'Res/Media.xcassets' is a directory"])
+        try s.write("Res/Media.xcassets/Logo.imageset/Logo 1.png", "png")
+        let plan = try s.plan(spec: spec(["source_files": "Lib/*.swift", "resources": ["Res/*.{storyboard,xib,strings}", "Res/Media.xcassets"]]))
+        XCTAssertEqual(plan.status, "ok", "\(plan.diagnostics)")
+        XCTAssertEqual(mainTarget(plan)?.resources.map { "\($0.rule) \($0.path)" }, [
+            "process Res/Cell.xib", "copy Res/Loose.strings", "process Res/Main.storyboard", "process Res/Media.xcassets",
+        ])
+        XCTAssertTrue(plan.resources.contains("Res/Media.xcassets/Logo.imageset/Logo 1.png"), "inner names may contain spaces")
+
+        let plist = try s.plan(spec: spec(["source_files": "Lib/*.swift", "resources": "Res/Info.plist"]))
+        XCTAssertEqual(codes(plist), ["E_RESOURCE_TYPE"])
     }
 
-    func testResourceDirectoryReachedThroughWildcardIsRefused() throws {
-        // CocoaPods would copy the folder as a folder reference; that layout is not modelled.
+    func testResourceDirectoryReachedThroughWildcardIsCopiedAsAFolder() throws {
+        // CocoaPods copies a matched folder as a folder reference; SwiftPM's .copy(dir) does the same.
         let s = try Scratch()
         try s.write("Lib/A.swift")
         try s.write("Assets/logo.png")
         try s.write("Assets/Fonts/Brand.ttf")
         let plan = try s.plan(spec: spec(["source_files": "Lib/*.swift", "resources": "Assets/*"]))
-        XCTAssertEqual(diagnostics(plan, "E_RESOURCE_DIRECTORY").map { $0.message }, ["'Assets/Fonts' is a directory"])
+        XCTAssertEqual(plan.status, "ok", "\(plan.diagnostics)")
+        XCTAssertEqual(mainTarget(plan)?.resources.map { "\($0.rule) \($0.path)" }, ["copy Assets/Fonts", "copy Assets/logo.png"])
+
+        let overlap = try s.plan(spec: spec(["source_files": "Lib/*.swift", "resources": ["Assets/Fonts", "Assets/Fonts/Brand.ttf"]]))
+        XCTAssertEqual(codes(overlap), ["E_RESOURCE_OVERLAP"])
     }
 
     func testResourceBundlesMergeIntoTheModuleBundle() throws {
@@ -360,8 +373,8 @@ final class PlannerTests: XCTestCase {
             ],
         ]))
         XCTAssertEqual(plan.status, "ok", "\(plan.diagnostics)")
-        XCTAssertEqual(plan.swiftPackage?.linkedFrameworks, ["AVFoundation", "Foundation"])
-        XCTAssertEqual(plan.swiftPackage?.linkedLibraries, ["z"])
+        XCTAssertEqual(settingNames(plan, "linkedFramework"), ["AVFoundation", "Foundation"])
+        XCTAssertEqual(settingNames(plan, "linkedLibrary"), ["z"])
         XCTAssertEqual(plan.graph.first { $0.name == "Kit/Maps" }?.frameworks, ["MapKit"])
     }
 

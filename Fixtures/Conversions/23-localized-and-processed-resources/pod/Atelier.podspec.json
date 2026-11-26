@@ -1,0 +1,28 @@
+{
+  "name": "Atelier",
+  "version": "1.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 23-localized-and-processed-resources.",
+  "homepage": "https://example.invalid/atelier",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.0.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "source_files": "Sources/*.swift",
+  "resources": [
+    "Resources/*.lproj",
+    "Resources/Media.xcassets",
+    "Resources/*.{xib,storyboard}",
+    "Resources/Model.xcdatamodeld",
+    "Resources/Sounds",
+    "Resources/Legal.strings"
+  ]
+}

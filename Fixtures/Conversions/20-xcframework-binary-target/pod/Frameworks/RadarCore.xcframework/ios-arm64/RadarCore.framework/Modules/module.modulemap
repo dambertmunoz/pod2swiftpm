@@ -1,0 +1,1 @@
+framework module RadarCore { umbrella header "RadarCore.h" }

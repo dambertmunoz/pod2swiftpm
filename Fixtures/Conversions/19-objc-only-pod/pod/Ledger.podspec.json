@@ -1,0 +1,28 @@
+{
+  "name": "Ledger",
+  "version": "2.3.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 19-objc-only-pod.",
+  "homepage": "https://example.invalid/ledger",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "2.3.0"
+  },
+  "platforms": {
+    "ios": "13.0",
+    "osx": "11.0"
+  },
+  "source_files": "Classes/**/*.{h,m}",
+  "public_header_files": "Classes/Public/*.h",
+  "private_header_files": "Classes/Internal/*.h",
+  "frameworks": "Foundation",
+  "compiler_flags": "-DLEDGER_STRICT=1",
+  "pod_target_xcconfig": {
+    "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) LEDGER_VERSION=2"
+  }
+}

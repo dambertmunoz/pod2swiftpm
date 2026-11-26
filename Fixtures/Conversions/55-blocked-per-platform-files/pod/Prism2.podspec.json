@@ -1,0 +1,27 @@
+{
+  "name": "Prism2",
+  "version": "1.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 55-blocked-per-platform-files.",
+  "homepage": "https://example.invalid/prism2",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.0.0"
+  },
+  "platforms": {
+    "ios": "15.0",
+    "osx": "12.0"
+  },
+  "source_files": "Sources/Shared/*.swift",
+  "ios": {
+    "source_files": "Sources/iOS/*.swift"
+  },
+  "osx": {
+    "resources": "Resources/mac.json"
+  }
+}

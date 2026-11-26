@@ -1,0 +1,100 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_MIXED_LANGUAGE",
+      "message" : "Objective-C imports the generated Swift header; SwiftPM cannot split this module into two targets",
+      "remediation" : "SwiftPM can split a mixed pod only when Objective-C does not import the generated Swift header. Move that Objective-C code to Swift, or keep the pod on CocoaPods.",
+      "severity" : "blocker",
+      "subject" : "Sources/KNTBridge.m"
+    },
+    {
+      "code" : "W_MIXED_LANGUAGE_SPLIT",
+      "message" : "Swift and Objective-C become targets 'Knot' and 'KnotObjC'; Objective-C consumers must import 'KnotObjC'",
+      "remediation" : "Swift files see the Objective-C API through a generated re-export. Objective-C code that used `@import <Module>;` must import the ObjC target instead.",
+      "severity" : "warning",
+      "subject" : "Knot"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Knot",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/**/*.{h,m,swift}"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Knot",
+    "name" : "Knot",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Knot.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Knot"
+  ],
+  "sources" : [
+    "Sources/KNTBridge.h",
+    "Sources/KNTBridge.m",
+    "Sources/Knot.swift"
+  ],
+  "status" : "blocked"
+}

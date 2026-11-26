@@ -1,0 +1,231 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+    {
+      "effectiveSubspecs" : [
+        "Prairie",
+        "Prairie/Core",
+        "Prairie/UI"
+      ],
+      "extraSubspecs" : [
+
+      ],
+      "matchesStagedPackage" : false,
+      "product" : "Prairie",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Prairie' directory (not performed)",
+        "link package product 'Prairie' to target 'AppA' (not performed)",
+        "remove pod 'Prairie' from the Podfile entry for 'AppA' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Prairie/UI"
+      ],
+      "target" : "AppA"
+    },
+    {
+      "effectiveSubspecs" : [
+        "Prairie",
+        "Prairie/Extras"
+      ],
+      "extraSubspecs" : [
+
+      ],
+      "matchesStagedPackage" : false,
+      "product" : "Prairie",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Prairie' directory (not performed)",
+        "link package product 'Prairie' to target 'AppB' (not performed)",
+        "remove pod 'Prairie' from the Podfile entry for 'AppB' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Prairie/Extras"
+      ],
+      "target" : "AppB"
+    }
+  ],
+  "diagnostics" : [
+    {
+      "code" : "E_SUBSPEC_MISMATCH",
+      "message" : "consumers resolve to different effective subspec sets: AppA=[Prairie,Prairie/Core,Prairie/UI]; AppB=[Prairie,Prairie/Extras]",
+      "remediation" : "Pass --merge-consumers to stage the union of the selections (each consumer gets the extra specs), or make all consumers request the same subspecs.",
+      "severity" : "blocker",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+
+      ],
+      "subspecs" : [
+        "Prairie/Core",
+        "Prairie/Extras",
+        "Prairie/UI"
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/Core",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/Extras",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/Extras/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+        "Prairie/Core"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/UI",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : false,
+      "sourcePatterns" : [
+        "Sources/UI/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Prairie",
+    "name" : "Prairie",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Prairie.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+
+  ],
+  "sources" : [
+
+  ],
+  "status" : "blocked"
+}

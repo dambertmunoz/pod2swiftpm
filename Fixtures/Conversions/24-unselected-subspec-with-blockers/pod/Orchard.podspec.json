@@ -1,0 +1,42 @@
+{
+  "name": "Orchard",
+  "version": "2.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 24-unselected-subspec-with-blockers.",
+  "homepage": "https://example.invalid/orchard",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "2.0.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "default_subspecs": "Core",
+  "subspecs": [
+    {
+      "name": "Core",
+      "source_files": "Sources/Core/*.swift"
+    },
+    {
+      "name": "Legacy",
+      "source_files": "Sources/Legacy/*.swift",
+      "vendored_libraries": "Legacy/libOrchard.a",
+      "script_phases": [
+        {
+          "name": "Patch",
+          "script": "./patch.sh"
+        }
+      ],
+      "dependencies": {
+        "OldNet": [
+          "~> 1.0"
+        ]
+      }
+    }
+  ]
+}

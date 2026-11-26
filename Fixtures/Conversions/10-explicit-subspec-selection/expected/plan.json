@@ -1,4 +1,7 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
@@ -19,6 +22,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -35,6 +41,14 @@
       "selected" : true,
       "sourcePatterns" : [
 
+      ],
+      "subspecs" : [
+        "Beacon/Network",
+        "Beacon/Storage",
+        "Beacon/UI"
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -42,6 +56,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -61,6 +78,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Network/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -68,6 +91,9 @@
         "Beacon/Network"
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -87,6 +113,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Storage/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -94,6 +126,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -113,12 +148,32 @@
       "selected" : false,
       "sourcePatterns" : [
         "Sources/UI/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Network/Network.swift",
+      "kind" : "file",
+      "to" : "Sources/Beacon/Sources/Network/Network.swift"
+    },
+    {
+      "from" : "Sources/Storage/Storage.swift",
+      "kind" : "file",
+      "to" : "Sources/Beacon/Sources/Storage/Storage.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -146,15 +201,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Beacon",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Beacon",
-    "target" : "Beacon",
-    "targetPath" : "Sources/Beacon"
+    "productTargets" : [
+      "Beacon"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Beacon",
+        "path" : "Sources/Beacon",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

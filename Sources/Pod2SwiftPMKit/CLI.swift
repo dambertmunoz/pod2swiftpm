@@ -7,8 +7,8 @@ public enum CLI {
     pod2swiftpm \(version) - dry-run plan / staged Package.swift for a Swift-only JSON podspec
 
     USAGE
-      pod2swiftpm plan     --podspec <spec.json> --source-root <dir> [--consumers <file.json>] [--subspec <Name>]...
-      pod2swiftpm generate --podspec <spec.json> --source-root <dir> [--consumers <file.json>] [--subspec <Name>]... --out <new-dir>
+      pod2swiftpm plan     --podspec <spec.json> --source-root <dir> [options]
+      pod2swiftpm generate --podspec <spec.json> --source-root <dir> [options] --out <new-dir>
       pod2swiftpm help | version
 
     OPTIONS
@@ -16,6 +16,12 @@ public enum CLI {
       --source-root   Directory that all podspec paths are relative to.
       --consumers     {"consumers":[{"target":"AppA","subspecs":[]}]}; reports wiring per target.
       --subspec       Explicit subspec (repeatable); only without --consumers.
+      --merge-consumers
+                      With --consumers: stage the union of all selections instead of
+                      refusing consumers that select different subspecs.
+      --dependency-map
+                      {"dependencies":{"NetLayer":{"url":"https://...","product":"NetLayer"}}};
+                      maps pods this pod depends on to Swift packages.
       --out           generate only: directory to create. It must not exist; its parent must.
 
     SAMPLE
@@ -40,8 +46,9 @@ public enum CLI {
             err("unknown command '\(cmd)'\n\(helpText)")
             return 2
         }
-        var podspec: String?, root: String?, consumers: String?, outDir: String?
+        var podspec: String?, root: String?, consumers: String?, outDir: String?, dependencyMap: String?
         var subspecs: [String] = []
+        var mergeConsumers = false
         var i = 1
         func value(_ flag: String) -> String? {
             i += 1
@@ -51,9 +58,13 @@ public enum CLI {
             let a = arguments[i]
             var v: String?
             switch a {
-            case "--podspec", "--source-root", "--consumers", "--subspec", "--out":
+            case "--podspec", "--source-root", "--consumers", "--subspec", "--out", "--dependency-map":
                 v = value(a)
                 guard v != nil else { err("missing value for \(a)"); return 2 }
+            case "--merge-consumers":
+                mergeConsumers = true
+                i += 1
+                continue
             case "--help", "-h":
                 out(helpText); return 0
             default:
@@ -64,16 +75,19 @@ public enum CLI {
             case "--source-root": root = v
             case "--consumers": consumers = v
             case "--subspec": subspecs.append(v!)
+            case "--dependency-map": dependencyMap = v
             default: outDir = v
             }
             i += 1
         }
         guard let ps = podspec, let sr = root else { err("--podspec and --source-root are required"); return 2 }
         if consumers != nil && !subspecs.isEmpty { err("--subspec cannot be combined with --consumers"); return 2 }
+        if mergeConsumers && consumers == nil { err("--merge-consumers needs --consumers"); return 2 }
         if cmd == "plan" && outDir != nil { err("--out is only valid with generate"); return 2 }
         if cmd == "generate" && outDir == nil { err("generate requires --out"); return 2 }
 
-        let opts = PlanOptions(podspecPath: ps, sourceRoot: sr, consumersPath: consumers, subspecs: subspecs)
+        let opts = PlanOptions(podspecPath: ps, sourceRoot: sr, consumersPath: consumers, subspecs: subspecs,
+                               dependencyMapPath: dependencyMap, mergeConsumers: mergeConsumers)
         do {
             let plan: Plan
             if let o = outDir {

@@ -1,0 +1,302 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+    {
+      "effectiveSubspecs" : [
+        "Prairie",
+        "Prairie/Core",
+        "Prairie/UI"
+      ],
+      "extraSubspecs" : [
+        "Prairie/Extras"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "Prairie",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Prairie' directory (not performed)",
+        "link package product 'Prairie' to target 'AppA' (not performed)",
+        "remove pod 'Prairie' from the Podfile entry for 'AppA' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Prairie/UI"
+      ],
+      "target" : "AppA"
+    },
+    {
+      "effectiveSubspecs" : [
+        "Prairie",
+        "Prairie/Extras"
+      ],
+      "extraSubspecs" : [
+        "Prairie/Core",
+        "Prairie/UI"
+      ],
+      "matchesStagedPackage" : true,
+      "product" : "Prairie",
+      "projectChanges" : [
+        "add a local Swift package reference to the staged 'Prairie' directory (not performed)",
+        "link package product 'Prairie' to target 'AppB' (not performed)",
+        "remove pod 'Prairie' from the Podfile entry for 'AppB' by hand (not performed)"
+      ],
+      "requestedSubspecs" : [
+        "Prairie/Extras"
+      ],
+      "target" : "AppB"
+    }
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_CONSUMER_SUPERSET",
+      "message" : "also receives Prairie/Extras from the merged package",
+      "remediation" : "The consumer now links code it did not ask for. Check for conflicts, or give the consumers matching selections.",
+      "severity" : "warning",
+      "subject" : "AppA"
+    },
+    {
+      "code" : "W_CONSUMER_SUPERSET",
+      "message" : "also receives Prairie/Core, Prairie/UI from the merged package",
+      "remediation" : "The consumer now links code it did not ask for. Check for conflicts, or give the consumers matching selections.",
+      "severity" : "warning",
+      "subject" : "AppB"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ],
+      "subspecs" : [
+        "Prairie/Core",
+        "Prairie/Extras",
+        "Prairie/UI"
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/Core",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Core/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/Extras",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/Extras/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    },
+    {
+      "dependencies" : [
+        "Prairie/Core"
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Prairie/UI",
+      "parent" : "Prairie",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/UI/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Sources/Core/Core.swift",
+      "kind" : "file",
+      "to" : "Sources/Prairie/Sources/Core/Core.swift"
+    },
+    {
+      "from" : "Sources/Extras/Extras.swift",
+      "kind" : "file",
+      "to" : "Sources/Prairie/Sources/Extras/Extras.swift"
+    },
+    {
+      "from" : "Sources/UI/UI.swift",
+      "kind" : "file",
+      "to" : "Sources/Prairie/Sources/UI/UI.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Prairie",
+    "name" : "Prairie",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Prairie.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Prairie",
+    "Prairie/Core",
+    "Prairie/Extras",
+    "Prairie/UI"
+  ],
+  "sources" : [
+    "Sources/Core/Core.swift",
+    "Sources/Extras/Extras.swift",
+    "Sources/UI/UI.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Prairie",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Prairie",
+    "productTargets" : [
+      "Prairie"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Prairie",
+        "path" : "Sources/Prairie",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

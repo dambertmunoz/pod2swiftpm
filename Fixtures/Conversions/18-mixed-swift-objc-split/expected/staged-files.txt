@@ -1,0 +1,5 @@
+Package.swift
+Sources/Fusion/Sources/Fusion.swift
+Sources/Fusion/_Pod2SwiftPMExports.swift
+Sources/FusionObjC/Sources/Legacy/FUSBridge.m
+Sources/FusionObjC/include/Fusion/FUSBridge.h

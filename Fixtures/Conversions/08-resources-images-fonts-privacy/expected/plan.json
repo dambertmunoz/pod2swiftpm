@@ -1,4 +1,7 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
@@ -26,6 +29,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -46,12 +52,62 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Resources/Fonts/GlyphSans.ttf",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/Fonts/GlyphSans.ttf"
+    },
+    {
+      "from" : "Resources/Fonts/GlyphSerif.otf",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/Fonts/GlyphSerif.otf"
+    },
+    {
+      "from" : "Resources/Images/star.png",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/Images/star.png"
+    },
+    {
+      "from" : "Resources/Images/star@2x.png",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/Images/star@2x.png"
+    },
+    {
+      "from" : "Resources/Images/star@3x.png",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/Images/star@3x.png"
+    },
+    {
+      "from" : "Resources/PrivacyInfo.xcprivacy",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/PrivacyInfo.xcprivacy"
+    },
+    {
+      "from" : "Resources/Sounds/tap.caf",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Resources/Sounds/tap.caf"
+    },
+    {
+      "from" : "Sources/Glyph.swift",
+      "kind" : "file",
+      "to" : "Sources/Glyph/Sources/Glyph.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -82,15 +138,74 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Glyph",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Glyph",
-    "target" : "Glyph",
-    "targetPath" : "Sources/Glyph"
+    "productTargets" : [
+      "Glyph"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Glyph",
+        "path" : "Sources/Glyph",
+        "resources" : [
+          {
+            "path" : "Resources/Fonts/GlyphSans.ttf",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/Fonts/GlyphSerif.otf",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/Images/star.png",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/Images/star@2x.png",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/Images/star@3x.png",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/PrivacyInfo.xcprivacy",
+            "rule" : "copy"
+          },
+          {
+            "path" : "Resources/Sounds/tap.caf",
+            "rule" : "copy"
+          }
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

@@ -1,0 +1,3 @@
+--consumers
+consumers.json
+--merge-consumers

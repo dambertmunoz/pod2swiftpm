@@ -1,11 +1,14 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
   "diagnostics" : [
     {
       "code" : "W_DEFAULT_ALL_SUBSPECS",
-      "message" : "no default_subspecs; all top-level subspecs are selected",
+      "message" : "no default_subspecs; all of its subspecs are selected",
       "remediation" : "No default_subspecs: CocoaPods installs all subspecs. Add default_subspecs or request subspecs explicitly to narrow.",
       "severity" : "warning",
       "subject" : "Cadence"
@@ -33,6 +36,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
         "Foundation"
       ],
@@ -49,6 +55,13 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Cadence/*.swift"
+      ],
+      "subspecs" : [
+        "Cadence/Audio",
+        "Cadence/Timing"
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -56,6 +69,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -75,6 +91,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Audio/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -82,6 +104,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -101,12 +126,37 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Timing/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Audio/Player.swift",
+      "kind" : "file",
+      "to" : "Sources/Cadence/Sources/Audio/Player.swift"
+    },
+    {
+      "from" : "Sources/Cadence/Cadence.swift",
+      "kind" : "file",
+      "to" : "Sources/Cadence/Sources/Cadence/Cadence.swift"
+    },
+    {
+      "from" : "Sources/Timing/Metronome.swift",
+      "kind" : "file",
+      "to" : "Sources/Cadence/Sources/Timing/Metronome.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -139,16 +189,62 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-      "AVFoundation",
-      "Foundation"
-    ],
-    "linkedLibraries" : [
-      "z"
+    "dependencies" : [
+
     ],
     "name" : "Cadence",
+    "platforms" : {
+      "ios" : "14.0",
+      "osx" : "11.0",
+      "tvos" : "15",
+      "visionos" : "1.0",
+      "watchos" : "7.0"
+    },
     "product" : "Cadence",
-    "target" : "Cadence",
-    "targetPath" : "Sources/Cadence"
+    "productTargets" : [
+      "Cadence"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+          {
+            "kind" : "linkedFramework",
+            "name" : "AVFoundation"
+          },
+          {
+            "kind" : "linkedFramework",
+            "name" : "Foundation"
+          },
+          {
+            "kind" : "linkedLibrary",
+            "name" : "z"
+          }
+        ],
+        "name" : "Cadence",
+        "path" : "Sources/Cadence",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

@@ -92,7 +92,7 @@ final class Pod2SwiftPMKitTests: XCTestCase {
         let plan = try Planner.plan(s.options(["subspecs": [
             ["name": "A", "dependencies": ["Demo/B": ["> 9"]]],
             ["name": "B", "dependencies": ["Demo/A": []]],
-            ["name": "C", "subspecs": [["name": "Nested"]]]
+            ["name": "C", "subspecs": [["name": "N1", "subspecs": [["name": "N2", "subspecs": [["name": "TooDeep"]]]]]]]
         ]]))
         XCTAssertTrue(codes(plan).contains("E_INTERNAL_REQUIREMENT"))
         XCTAssertTrue(codes(plan).contains("E_DEPENDENCY_CYCLE"))
@@ -142,25 +142,25 @@ final class Pod2SwiftPMKitTests: XCTestCase {
         let cases: [(String, [String: Any])] = [
             ("E_PREPARE_COMMAND", ["prepare_command": "echo hi"]),
             ("E_SCRIPT_PHASE", ["script_phases": [["name": "x", "script": "y"]]]),
-            ("E_VENDORED_BINARY", ["vendored_frameworks": "Foo.xcframework"]),
+            ("E_VENDORED_BINARY", ["vendored_libraries": "libFoo.a"]),
+            ("E_VENDORED_BINARY", ["vendored_frameworks": "Lib/A.swift"]),
             ("E_CUSTOM_XCCONFIG", ["pod_target_xcconfig": ["A": "B"]]),
-            ("E_OBJC_HEADERS", ["public_header_files": "Lib/*.h"]),
+            ("E_OBJC_HEADERS", ["module_map": "Lib/module.modulemap"]),
             ("E_EXTERNAL_DEPENDENCY", ["dependencies": ["Alamofire": ["~> 5.0"]]]),
             ("E_PLATFORM_UNSUPPORTED", ["platforms": ["ios": "15.0", "android": "8.0"]]),
             ("E_PLATFORM_UNSUPPORTED", ["platforms": [String: Any]()]),
-            ("E_PLATFORM_OVERRIDE", ["ios": ["deployment_target": "16.0"]]),
-            ("E_PLATFORM_OVERRIDE", ["subspecs": [["name": "A", "platforms": ["ios": "16.0"], "source_files": "Lib/*.swift"]]]),
-            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["weak_frameworks": "SwiftUI"]),
-            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["compiler_flags": "-DDEBUG"]),
+            ("E_PLATFORM_OVERRIDE", ["platforms": ["ios": "15.0", "osx": "12.0"], "ios": ["source_files": "Lib/*.swift"]]),
+            ("E_PLATFORM_OVERRIDE", ["subspecs": [["name": "A", "platforms": ["osx": "12.0"], "source_files": "Lib/*.swift"]]]),
+            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["info_plist": ["A": "B"]]),
+            ("E_SPEC_UNSUPPORTED_ATTRIBUTE", ["compiler_flags": "-O3"]),
             ("E_PATH_MISSING", ["source_files": "Lib/Missing.swift"]),
             ("E_PATH_UNSAFE", ["source_files": "../outside/*.swift"]),
             ("E_PATH_UNSAFE", ["source_files": "/etc/*.swift"]),
             ("E_PATH_UNSAFE", ["source_files": "Lib\\A.swift"]),
             ("E_GLOB_UNSUPPORTED", ["source_files": "Lib/?.swift"]),
             ("E_GLOB_UNSUPPORTED", ["source_files": "Lib/{A,{B}}.swift"]),
-            ("E_MIXED_LANGUAGE", ["source_files": ["Lib/*.swift", "Lib/Legacy.m"]]),
-            ("E_MIXED_LANGUAGE", ["source_files": "Lib"]),   // a bare directory picks up Legacy.m
-            ("E_RESOURCE_DIRECTORY", ["resources": "Lib"]),
+            ("E_RESOURCE_TYPE", ["resources": "Lib/Legacy.m"]),
+            ("E_SPEC_INVALID", ["resources": "Lib"]),   // the folder holds A.swift, already a source
             ("E_UNKNOWN_SUBSPEC", ["default_subspecs": ["Nope"]]),
         ]
         for (code, extra) in cases {

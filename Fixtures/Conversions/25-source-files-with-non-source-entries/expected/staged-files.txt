@@ -1,0 +1,3 @@
+Package.swift
+Sources/Shader/Classes/Kernels/Blur.metal
+Sources/Shader/Classes/Shader.swift

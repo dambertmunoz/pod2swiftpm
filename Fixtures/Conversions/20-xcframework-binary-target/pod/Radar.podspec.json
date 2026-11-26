@@ -1,0 +1,22 @@
+{
+  "name": "Radar",
+  "version": "4.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 20-xcframework-binary-target.",
+  "homepage": "https://example.invalid/radar",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "4.0.0"
+  },
+  "platforms": {
+    "ios": "15.0",
+    "osx": "12.0"
+  },
+  "source_files": "Sources/*.swift",
+  "vendored_frameworks": "Frameworks/*.xcframework"
+}

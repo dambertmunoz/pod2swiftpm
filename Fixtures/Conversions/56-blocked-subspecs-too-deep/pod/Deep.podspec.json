@@ -1,0 +1,41 @@
+{
+  "name": "Deep",
+  "version": "1.0.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 56-blocked-subspecs-too-deep.",
+  "homepage": "https://example.invalid/deep",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "1.0.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "subspecs": [
+    {
+      "name": "A",
+      "source_files": "Sources/A/*.swift",
+      "subspecs": [
+        {
+          "name": "B",
+          "subspecs": [
+            {
+              "name": "C",
+              "subspecs": [
+                {
+                  "name": "D",
+                  "source_files": "Sources/D/*.swift"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

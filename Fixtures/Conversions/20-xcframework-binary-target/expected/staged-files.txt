@@ -1,0 +1,12 @@
+Binaries/RadarCore.xcframework/Info.plist
+Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/Headers/RadarCore.h
+Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/Info.plist
+Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/Modules/module.modulemap
+Binaries/RadarCore.xcframework/ios-arm64/RadarCore.framework/RadarCore
+Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/RadarCore
+Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Resources
+Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/RadarCore
+Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/A/Resources/Info.plist
+Binaries/RadarCore.xcframework/macos-arm64_x86_64/RadarCore.framework/Versions/Current
+Package.swift
+Sources/Radar/Sources/Radar.swift

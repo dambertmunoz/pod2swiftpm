@@ -1,0 +1,4 @@
+Package.swift
+Sources/Ledger/Classes/Internal/LDGMath.h
+Sources/Ledger/Classes/LDGMeter.m
+Sources/Ledger/include/Ledger/LDGMeter.h

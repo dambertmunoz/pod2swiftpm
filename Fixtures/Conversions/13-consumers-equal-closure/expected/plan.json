@@ -1,9 +1,15 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
     {
       "effectiveSubspecs" : [
         "Harbor",
         "Harbor/Core"
+      ],
+      "extraSubspecs" : [
+
       ],
       "matchesStagedPackage" : true,
       "product" : "Harbor",
@@ -21,6 +27,9 @@
       "effectiveSubspecs" : [
         "Harbor",
         "Harbor/Core"
+      ],
+      "extraSubspecs" : [
+
       ],
       "matchesStagedPackage" : true,
       "product" : "Harbor",
@@ -46,6 +55,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -62,6 +74,13 @@
       "selected" : true,
       "sourcePatterns" : [
 
+      ],
+      "subspecs" : [
+        "Harbor/Core",
+        "Harbor/Extras"
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -69,6 +88,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -88,6 +110,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Core/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -95,6 +123,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -114,12 +145,27 @@
       "selected" : false,
       "sourcePatterns" : [
         "Sources/Extras/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Core/Dock.swift",
+      "kind" : "file",
+      "to" : "Sources/Harbor/Sources/Core/Dock.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -145,15 +191,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Harbor",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Harbor",
-    "target" : "Harbor",
-    "targetPath" : "Sources/Harbor"
+    "productTargets" : [
+      "Harbor"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Harbor",
+        "path" : "Sources/Harbor",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

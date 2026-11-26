@@ -1,0 +1,12 @@
+Package.swift
+Sources/Atelier/Resources/Card.xib
+Sources/Atelier/Resources/Legal.strings
+Sources/Atelier/Resources/Main.storyboard
+Sources/Atelier/Resources/Media.xcassets/Brand Logo.imageset/Contents.json
+Sources/Atelier/Resources/Media.xcassets/Contents.json
+Sources/Atelier/Resources/Model.xcdatamodeld/Model.xcdatamodel/contents
+Sources/Atelier/Resources/Sounds/Ambient/rain.m4a
+Sources/Atelier/Resources/Sounds/tap.caf
+Sources/Atelier/Resources/en.lproj/Localizable.strings
+Sources/Atelier/Resources/es.lproj/Localizable.strings
+Sources/Atelier/Sources/Atelier.swift

@@ -1,4 +1,7 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
@@ -19,6 +22,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -35,12 +41,27 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Pebble.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Pebble.swift",
+      "kind" : "file",
+      "to" : "Sources/Pebble/Sources/Pebble.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -65,15 +86,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Pebble",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Pebble",
-    "target" : "Pebble",
-    "targetPath" : "Sources/Pebble"
+    "productTargets" : [
+      "Pebble"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Pebble",
+        "path" : "Sources/Pebble",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

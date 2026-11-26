@@ -1,4 +1,7 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
@@ -19,6 +22,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -35,6 +41,16 @@
       "selected" : true,
       "sourcePatterns" : [
 
+      ],
+      "subspecs" : [
+        "Atlas/Core",
+        "Atlas/Geo",
+        "Atlas/Labs",
+        "Atlas/Maps",
+        "Atlas/Routing"
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -42,6 +58,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -61,6 +80,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Core/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -68,6 +93,9 @@
         "Atlas/Core"
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -87,6 +115,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Geo/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -94,6 +128,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -113,6 +150,12 @@
       "selected" : false,
       "sourcePatterns" : [
         "Sources/Labs/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -121,6 +164,9 @@
         "Atlas/Routing"
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -140,6 +186,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Maps/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -148,6 +200,9 @@
         "Atlas/Geo"
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -167,12 +222,42 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Routing/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Core/Core.swift",
+      "kind" : "file",
+      "to" : "Sources/Atlas/Sources/Core/Core.swift"
+    },
+    {
+      "from" : "Sources/Geo/Geo.swift",
+      "kind" : "file",
+      "to" : "Sources/Atlas/Sources/Geo/Geo.swift"
+    },
+    {
+      "from" : "Sources/Maps/Maps.swift",
+      "kind" : "file",
+      "to" : "Sources/Atlas/Sources/Maps/Maps.swift"
+    },
+    {
+      "from" : "Sources/Routing/Routing.swift",
+      "kind" : "file",
+      "to" : "Sources/Atlas/Sources/Routing/Routing.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -204,15 +289,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Atlas",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Atlas",
-    "target" : "Atlas",
-    "targetPath" : "Sources/Atlas"
+    "productTargets" : [
+      "Atlas"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Atlas",
+        "path" : "Sources/Atlas",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

@@ -1,0 +1,31 @@
+{
+  "name": "Tempo",
+  "version": "3.1.0",
+  "summary": "Synthetic fixture for pod2swiftpm: 22-swift-versions-and-xcconfig.",
+  "homepage": "https://example.invalid/tempo",
+  "license": {
+    "type": "MIT"
+  },
+  "authors": {
+    "Fixture Author": "fixture@example.invalid"
+  },
+  "source": {
+    "git": "https://example.invalid/fixture.git",
+    "tag": "3.1.0"
+  },
+  "platforms": {
+    "ios": "15.0"
+  },
+  "source_files": "Sources/*.swift",
+  "swift_versions": [
+    "5.0",
+    "5.9",
+    "6.0"
+  ],
+  "pod_target_xcconfig": {
+    "OTHER_SWIFT_FLAGS": "$(inherited) -DTEMPO_FAST -D TEMPO_SAFE",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "TEMPO_VERBOSE",
+    "OTHER_LDFLAGS": "-framework Network -lz -ObjC",
+    "DEFINES_MODULE": "YES"
+  }
+}

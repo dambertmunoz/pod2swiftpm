@@ -51,10 +51,53 @@ enum PathRules {
         isSafeToken(s) && !s.hasPrefix(".") && !s.hasPrefix("-")
     }
 
-    /// "Pod" or "Pod/Subspec"; deeper (nested) names are rejected.
+    /// "Pod", "Pod/Subspec" or nested "Pod/A/B" (up to SpecParser.maxDepth parts).
     static func isSpecName(_ s: String) -> Bool {
         let parts = s.split(separator: "/", omittingEmptySubsequences: false)
-        return (1...2).contains(parts.count) && parts.allSatisfy { isPodName(String($0)) }
+        return (1...SpecParser.maxDepth).contains(parts.count) && parts.allSatisfy { isPodName(String($0)) }
+    }
+
+    /// CocoaPods' header extensions (Xcodeproj HEADER_FILES_EXTENSIONS).
+    static let headerExtensions: Set<String> = ["h", "hh", "hpp", "ipp", "tpp", "hxx", "def", "inl", "inc"]
+    /// C-family files that are compiled, and the subset that needs C++ settings.
+    static let compiledForeignExtensions: Set<String> = ["m", "mm", "i", "c", "cc", "cxx", "cpp", "c++"]
+    static let cxxExtensions: Set<String> = ["mm", "cc", "cxx", "cpp", "c++"]
+
+    /// A name inside a copied directory (asset catalog, xcframework). It never reaches the
+    /// manifest, so spaces are allowed; separators, quotes, wildcards and control characters
+    /// are not, and neither are hidden names.
+    static func isRelaxedName(_ s: String) -> Bool {
+        guard !s.isEmpty, s.count <= 255, !s.hasPrefix("."), !s.hasPrefix(" "), !s.hasSuffix(" ") else { return false }
+        return s.unicodeScalars.allSatisfy { u in
+            u.value >= 0x20 && u.value < 0x7f && !"/\\:*?\"<>|`$".unicodeScalars.contains(u)
+        }
+    }
+
+    /// A relative path whose every segment is a relaxed name (no "." or ".." segments).
+    static func isStagedPath(_ s: String) -> Bool {
+        let parts = s.split(separator: "/", omittingEmptySubsequences: false)
+        return !s.isEmpty && s.count <= 1024 && parts.count <= 64 && parts.allSatisfy { isRelaxedName(String($0)) }
+    }
+
+    /// Lexically resolves a symlink target written relative to `linkRel` (both relative to
+    /// the same root) and returns the resolved path, or nil when it escapes `boundary`.
+    static func resolveLink(_ target: String, from linkRel: String, within boundary: String) -> String? {
+        guard !target.isEmpty, !target.hasPrefix("/") else { return nil }
+        var parts = linkRel.split(separator: "/").map(String.init)
+        parts.removeLast()
+        for t in target.split(separator: "/", omittingEmptySubsequences: false).map(String.init) {
+            switch t {
+            case "", ".": continue
+            case "..":
+                guard !parts.isEmpty else { return nil }
+                parts.removeLast()
+            default:
+                guard isRelaxedName(t) else { return nil }
+                parts.append(t)
+            }
+        }
+        let resolved = parts.joined(separator: "/")
+        return resolved == boundary || resolved.hasPrefix(boundary + "/") ? resolved : nil
     }
 
     /// CocoaPods' `c99ext_identifier` (cocoapods-core specification.rb):
@@ -227,16 +270,25 @@ struct ExpandOutcome {
     var missing: [PathRules.Problem] = []
 }
 
+struct TreeListing {
+    var files: [FileEntry] = []
+    var symlinks: [(rel: String, target: String)] = []
+    var issues: [PathRules.Problem] = []
+}
+
 /// Read-only view of the source root. Never follows symlinks: any symlink encountered
 /// while resolving a pattern is reported and skipped.
 final class SourceTree {
     let root: URL
     private let fm = FileManager.default
     private var visited = 0
-    static let maxVisited = 5000
+    let maxVisited: Int
     private(set) var capExceeded = false
 
-    init(root: URL) { self.root = root }
+    init(root: URL, maxVisited: Int = Limits.maxVisited) {
+        self.root = root
+        self.maxVisited = maxVisited
+    }
 
     func path(_ rel: String) -> String { rel.isEmpty ? root.path : root.path + "/" + rel }
 
@@ -277,8 +329,56 @@ final class SourceTree {
     private func allowVisit() -> Bool {
         if capExceeded { return false }
         visited += 1
-        if visited > Self.maxVisited { capExceeded = true; return false }
+        if visited > maxVisited { capExceeded = true; return false }
         return true
+    }
+
+    /// Every file below `dir`, for directories copied or processed as a whole. Names must be
+    /// relaxed names; hidden entries are skipped. Symlinks are refused unless `keepLinks`,
+    /// in which case relative links that stay inside `dir` are returned to be recreated
+    /// (xcframeworks contain such links); a link is never followed.
+    func listTree(_ dir: String, keepLinks: Bool, depth: Int = 0) -> TreeListing {
+        var out = TreeListing()
+        guard depth < 32 else {
+            out.issues.append(.init(code: "E_PATH_UNSAFE", reason: "'\(PathRules.printable(dir))' is nested too deeply"))
+            return out
+        }
+        for name in children(dir) {
+            guard allowVisit() else { break }
+            if name.hasPrefix(".") { continue }
+            let rel = dir + "/" + name
+            guard PathRules.isRelaxedName(name) else {
+                out.issues.append(.init(code: "E_PATH_UNSAFE", reason: "'\(PathRules.printable(dir))' contains a file name with unsafe characters"))
+                continue
+            }
+            guard let a = attrs(rel) else { continue }
+            switch a.type {
+            case .typeRegular:
+                out.files.append(FileEntry(rel: rel, size: a.size, mtime: a.mtime))
+            case .typeDirectory:
+                let sub = listTree(rel, keepLinks: keepLinks, depth: depth + 1)
+                out.files += sub.files
+                out.symlinks += sub.symlinks
+                out.issues += sub.issues
+            case .typeSymbolicLink:
+                guard keepLinks, let target = try? fm.destinationOfSymbolicLink(atPath: path(rel)),
+                      PathRules.resolveLink(target, from: rel, within: rootOfListing(rel, depth: depth)) != nil else {
+                    out.issues.append(symlinkIssue(rel))
+                    continue
+                }
+                out.symlinks.append((rel, target))
+            default:
+                out.issues.append(.init(code: "E_PATH_UNSAFE", reason: "'\(PathRules.printable(rel))' is not a regular file"))
+            }
+        }
+        return out
+    }
+
+    /// The directory a listing started from, given an entry `depth` levels below it.
+    private func rootOfListing(_ rel: String, depth: Int) -> String {
+        var parts = rel.split(separator: "/").map(String.init)
+        parts.removeLast(depth + 1)
+        return parts.joined(separator: "/")
     }
 
     /// Resolves every brace alternative of one pattern and merges the results.

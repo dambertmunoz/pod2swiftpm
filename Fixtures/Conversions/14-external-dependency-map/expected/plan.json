@@ -1,0 +1,173 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+        "Charts/Core",
+        "LocalKit",
+        "NetLayer"
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Signal",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Sources/Signal.swift",
+      "kind" : "file",
+      "to" : "Sources/Signal/Sources/Signal.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Signal",
+    "name" : "Signal",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Signal.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Signal"
+  ],
+  "sources" : [
+    "Sources/Signal.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+      {
+        "package" : "LocalKit",
+        "path" : "../LocalKit",
+        "pods" : [
+          "LocalKit"
+        ]
+      },
+      {
+        "package" : "charts-swift",
+        "pods" : [
+          "Charts/Core"
+        ],
+        "requirement" : {
+          "kind" : "upToNextMinor",
+          "value" : "2.1.3"
+        },
+        "url" : "https://example.invalid/charts-swift.git"
+      },
+      {
+        "package" : "netlayer",
+        "pods" : [
+          "NetLayer"
+        ],
+        "requirement" : {
+          "kind" : "from",
+          "value" : "5.0.0"
+        },
+        "url" : "https://example.invalid/netlayer.git"
+      }
+    ],
+    "name" : "Signal",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Signal",
+    "productTargets" : [
+      "Signal"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+          {
+            "package" : "LocalKit",
+            "product" : "LocalKit"
+          },
+          {
+            "package" : "charts-swift",
+            "product" : "ChartsCore"
+          },
+          {
+            "package" : "netlayer",
+            "product" : "NetLayer"
+          }
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Signal",
+        "path" : "Sources/Signal",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

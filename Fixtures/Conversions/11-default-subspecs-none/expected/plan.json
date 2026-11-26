@@ -1,4 +1,7 @@
 {
+  "binaries" : [
+
+  ],
   "consumers" : [
 
   ],
@@ -19,6 +22,9 @@
       "excludePatterns" : [
 
       ],
+      "externalDependencies" : [
+
+      ],
       "frameworks" : [
 
       ],
@@ -35,6 +41,12 @@
       "selected" : true,
       "sourcePatterns" : [
         "Sources/Ember.swift"
+      ],
+      "subspecs" : [
+        "Ember/Extras"
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     },
     {
@@ -42,6 +54,9 @@
 
       ],
       "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
 
       ],
       "frameworks" : [
@@ -61,12 +76,27 @@
       "selected" : false,
       "sourcePatterns" : [
         "Sources/Extras/*.swift"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
       ]
     }
   ],
+  "layout" : [
+    {
+      "from" : "Sources/Ember.swift",
+      "kind" : "file",
+      "to" : "Sources/Ember/Sources/Ember.swift"
+    }
+  ],
   "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
     "maxFileBytes" : 5000000,
-    "maxFiles" : 200,
+    "maxFiles" : 1000,
     "maxTotalBytes" : 50000000
   },
   "mode" : "dry-run",
@@ -91,15 +121,47 @@
   ],
   "status" : "ok",
   "swiftPackage" : {
-    "linkedFrameworks" : [
-
-    ],
-    "linkedLibraries" : [
+    "dependencies" : [
 
     ],
     "name" : "Ember",
+    "platforms" : {
+      "ios" : "15.0"
+    },
     "product" : "Ember",
-    "target" : "Ember",
-    "targetPath" : "Sources/Ember"
+    "productTargets" : [
+      "Ember"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Ember",
+        "path" : "Sources/Ember",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
   }
 }

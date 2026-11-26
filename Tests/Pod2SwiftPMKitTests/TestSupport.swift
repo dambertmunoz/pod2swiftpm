@@ -77,6 +77,10 @@ func diagnostics(_ plan: Plan, _ code: String) -> [Diagnostic] {
 func parseSpec(_ spec: [String: Any]) -> (ParsedPod?, [Diagnostic]) {
     let sink = DiagnosticSink()
     let pod = SpecParser.parse(spec, sink: sink)
+    // Subspec problems are kept per spec (they only block when selected); show them all here.
+    for node in pod?.nodes.values ?? [:].values {
+        node.diagnostics.forEach { sink.add($0.severity, $0.code, $0.subject, $0.message) }
+    }
     return (pod, sink.sorted)
 }
 
@@ -93,4 +97,15 @@ func rootSpec(_ extra: [String: Any] = [:]) -> [String: Any] {
     var spec: [String: Any] = ["name": "Pod", "version": "1.2.0", "platforms": ["ios": "15.0"]]
     for (k, v) in extra { spec[k] = v }
     return spec
+}
+
+/// The product's main target (Swift, C-family or wrapper).
+func mainTarget(_ plan: Plan) -> Plan.Target? {
+    guard let pkg = plan.swiftPackage, let name = pkg.productTargets.first else { return nil }
+    return pkg.targets.first { $0.name == name }
+}
+
+/// Names of the linker settings of one kind on the main target.
+func settingNames(_ plan: Plan, _ kind: String) -> [String] {
+    mainTarget(plan)?.linkerSettings.filter { $0.kind == kind }.map { $0.name } ?? []
 }

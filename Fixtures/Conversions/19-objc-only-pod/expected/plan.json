@@ -1,0 +1,167 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+        "Foundation"
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Ledger",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Classes/**/*.{h,m}"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Classes/Internal/LDGMath.h",
+      "kind" : "file",
+      "to" : "Sources/Ledger/Classes/Internal/LDGMath.h"
+    },
+    {
+      "from" : "Classes/LDGMeter.m",
+      "kind" : "file",
+      "to" : "Sources/Ledger/Classes/LDGMeter.m"
+    },
+    {
+      "from" : "Classes/Public/LDGMeter.h",
+      "kind" : "file",
+      "to" : "Sources/Ledger/include/Ledger/LDGMeter.h"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Ledger",
+    "name" : "Ledger",
+    "platforms" : {
+      "ios" : "13.0",
+      "osx" : "11.0"
+    },
+    "version" : "2.3.0"
+  },
+  "podspecFile" : "Ledger.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Ledger"
+  ],
+  "sources" : [
+    "Classes/Internal/LDGMath.h",
+    "Classes/LDGMeter.m",
+    "Classes/Public/LDGMeter.h"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Ledger",
+    "platforms" : {
+      "ios" : "13.0",
+      "osx" : "11.0"
+    },
+    "product" : "Ledger",
+    "productTargets" : [
+      "Ledger"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+          {
+            "kind" : "define",
+            "name" : "LEDGER_STRICT",
+            "value" : "1"
+          },
+          {
+            "kind" : "define",
+            "name" : "LEDGER_VERSION",
+            "value" : "2"
+          },
+          {
+            "kind" : "headerSearchPath",
+            "name" : "Classes/Internal"
+          },
+          {
+            "kind" : "headerSearchPath",
+            "name" : "include/Ledger"
+          }
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "clang",
+        "linkerSettings" : [
+          {
+            "kind" : "linkedFramework",
+            "name" : "Foundation"
+          }
+        ],
+        "name" : "Ledger",
+        "path" : "Sources/Ledger",
+        "publicHeadersPath" : "include",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

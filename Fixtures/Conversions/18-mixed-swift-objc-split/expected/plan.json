@@ -1,0 +1,189 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_MIXED_LANGUAGE_SPLIT",
+      "message" : "Swift and Objective-C become targets 'Fusion' and 'FusionObjC'; Objective-C consumers must import 'FusionObjC'",
+      "remediation" : "Swift files see the Objective-C API through a generated re-export. Objective-C code that used `@import <Module>;` must import the ObjC target instead.",
+      "severity" : "warning",
+      "subject" : "Fusion"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Fusion",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Sources/**/*.{h,m,swift}"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Sources/Fusion.swift",
+      "kind" : "file",
+      "to" : "Sources/Fusion/Sources/Fusion.swift"
+    },
+    {
+      "kind" : "generated",
+      "to" : "Sources/Fusion/_Pod2SwiftPMExports.swift"
+    },
+    {
+      "from" : "Sources/Legacy/FUSBridge.m",
+      "kind" : "file",
+      "to" : "Sources/FusionObjC/Sources/Legacy/FUSBridge.m"
+    },
+    {
+      "from" : "Sources/Legacy/FUSBridge.h",
+      "kind" : "file",
+      "to" : "Sources/FusionObjC/include/Fusion/FUSBridge.h"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Fusion",
+    "name" : "Fusion",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Fusion.podspec.json",
+  "resources" : [
+
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Fusion"
+  ],
+  "sources" : [
+    "Sources/Fusion.swift",
+    "Sources/Legacy/FUSBridge.h",
+    "Sources/Legacy/FUSBridge.m"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Fusion",
+    "platforms" : {
+      "ios" : "15.0",
+      "osx" : "12.0"
+    },
+    "product" : "Fusion",
+    "productTargets" : [
+      "Fusion"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+          {
+            "target" : "FusionObjC"
+          }
+        ],
+        "exportedModules" : [
+          "FusionObjC"
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Fusion",
+        "path" : "Sources/Fusion",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      },
+      {
+        "cSettings" : [
+          {
+            "kind" : "headerSearchPath",
+            "name" : "include/Fusion"
+          }
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "clang",
+        "linkerSettings" : [
+
+        ],
+        "name" : "FusionObjC",
+        "path" : "Sources/FusionObjC",
+        "publicHeadersPath" : "include",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

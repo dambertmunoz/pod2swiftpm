@@ -1,0 +1,154 @@
+{
+  "binaries" : [
+
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_SOURCE_FILE_IGNORED",
+      "message" : "2 file(s) without a source extension are not compiled, as in CocoaPods: Classes/README.md, Classes/preview.png",
+      "remediation" : "Xcode skips these files in Compile Sources, so nothing changes; remove them from source_files to silence this.",
+      "severity" : "warning",
+      "subject" : "Shader.source_files"
+    },
+    {
+      "code" : "W_SOURCE_FILE_PROCESSED",
+      "message" : "'Classes/Kernels/Blur.metal' is compiled by Xcode from Compile Sources; SwiftPM processes it as a resource",
+      "remediation" : "The file becomes a processed resource of the target; check that code loads it from Bundle.module.",
+      "severity" : "warning",
+      "subject" : "Shader.source_files"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Shader",
+      "resourceBundlePatterns" : {
+
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+        "Classes/**/*"
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Classes/Kernels/Blur.metal",
+      "kind" : "file",
+      "to" : "Sources/Shader/Classes/Kernels/Blur.metal"
+    },
+    {
+      "from" : "Classes/Shader.swift",
+      "kind" : "file",
+      "to" : "Sources/Shader/Classes/Shader.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Shader",
+    "name" : "Shader",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.0.0"
+  },
+  "podspecFile" : "Shader.podspec.json",
+  "resources" : [
+    "Classes/Kernels/Blur.metal"
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Shader"
+  ],
+  "sources" : [
+    "Classes/Shader.swift"
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Shader",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Shader",
+    "productTargets" : [
+      "Shader"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Shader",
+        "path" : "Sources/Shader",
+        "resources" : [
+          {
+            "path" : "Classes/Kernels/Blur.metal",
+            "rule" : "process"
+          }
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}

@@ -122,7 +122,9 @@ final class PathRulesTests: XCTestCase {
         }
         XCTAssertTrue(PathRules.isSpecName("Pod"))
         XCTAssertTrue(PathRules.isSpecName("Pod/Core-Swift"))
-        XCTAssertFalse(PathRules.isSpecName("Pod/Core/Deep"), "nested subspecs are not modeled")
+        XCTAssertTrue(PathRules.isSpecName("Pod/Core/Deep"))
+        XCTAssertTrue(PathRules.isSpecName("Pod/A/B/C"))
+        XCTAssertFalse(PathRules.isSpecName("Pod/A/B/C/D"), "deeper than three subspec levels")
         XCTAssertFalse(PathRules.isSpecName("Pod//Core"))
         XCTAssertFalse(PathRules.isSpecName("/Core"))
     }

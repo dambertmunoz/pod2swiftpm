@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "NetLayer": {
+      "url": "https://example.invalid/netlayer.git",
+      "product": "NetLayer"
+    },
+    "Charts": {
+      "url": "https://example.invalid/charts-swift.git",
+      "product": "ChartsCore"
+    },
+    "LocalKit": {
+      "path": "../LocalKit",
+      "product": "LocalKit"
+    }
+  }
+}

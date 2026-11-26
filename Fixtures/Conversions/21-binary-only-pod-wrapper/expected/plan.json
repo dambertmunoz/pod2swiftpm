@@ -1,0 +1,197 @@
+{
+  "binaries" : [
+    "Beam.xcframework/Info.plist",
+    "Beam.xcframework/ios-arm64/Beam.framework/Beam"
+  ],
+  "consumers" : [
+
+  ],
+  "diagnostics" : [
+    {
+      "code" : "W_BINARY_WRAPPER",
+      "message" : "a small Swift target re-exports the xcframework(s) so the package can carry resources, links or dependencies",
+      "remediation" : "Consumers link the product as usual; the wrapper only carries links, resources or dependencies for the xcframework.",
+      "severity" : "warning",
+      "subject" : "BeamWrapper"
+    },
+    {
+      "code" : "W_NO_CONSUMERS",
+      "message" : "no consumer mapping given; target wiring is not reported",
+      "remediation" : "Pass --consumers to report per-target wiring; no consumer mapping was provided.",
+      "severity" : "warning",
+      "subject" : "consumers"
+    },
+    {
+      "code" : "W_RESOURCE_BUNDLE_MERGED",
+      "message" : "files are merged into the module's single SwiftPM bundle (Bundle.module); code that opens 'Beam_Privacy.bundle' must change",
+      "remediation" : "SwiftPM gives a target one resource bundle. Replace lookups of the named .bundle with Bundle.module (#if SWIFT_PACKAGE) after review.",
+      "severity" : "warning",
+      "subject" : "Beam.resource_bundles.Beam_Privacy"
+    }
+  ],
+  "graph" : [
+    {
+      "dependencies" : [
+
+      ],
+      "excludePatterns" : [
+
+      ],
+      "externalDependencies" : [
+
+      ],
+      "frameworks" : [
+        "CoreBluetooth"
+      ],
+      "libraries" : [
+
+      ],
+      "name" : "Beam",
+      "resourceBundlePatterns" : {
+        "Beam_Privacy" : [
+          "PrivacyInfo.xcprivacy"
+        ]
+      },
+      "resourcePatterns" : [
+
+      ],
+      "selected" : true,
+      "sourcePatterns" : [
+
+      ],
+      "subspecs" : [
+
+      ],
+      "vendoredFrameworkPatterns" : [
+        "Beam.xcframework"
+      ]
+    }
+  ],
+  "layout" : [
+    {
+      "from" : "Beam.xcframework/Info.plist",
+      "kind" : "file",
+      "to" : "Binaries/Beam.xcframework/Info.plist"
+    },
+    {
+      "from" : "Beam.xcframework/ios-arm64/Beam.framework/Beam",
+      "kind" : "file",
+      "to" : "Binaries/Beam.xcframework/ios-arm64/Beam.framework/Beam"
+    },
+    {
+      "from" : "PrivacyInfo.xcprivacy",
+      "kind" : "file",
+      "to" : "Sources/BeamWrapper/PrivacyInfo.xcprivacy"
+    },
+    {
+      "kind" : "generated",
+      "to" : "Sources/BeamWrapper/_Pod2SwiftPMExports.swift"
+    }
+  ],
+  "limits" : {
+    "maxBinaryFiles" : 5000,
+    "maxBinaryTotalBytes" : 2000000000,
+    "maxFileBytes" : 5000000,
+    "maxFiles" : 1000,
+    "maxTotalBytes" : 50000000
+  },
+  "mode" : "dry-run",
+  "pod" : {
+    "module" : "Beam",
+    "name" : "Beam",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "version" : "1.2.0"
+  },
+  "podspecFile" : "Beam.podspec.json",
+  "resources" : [
+    "PrivacyInfo.xcprivacy"
+  ],
+  "schema" : "pod2swiftpm.plan/1",
+  "selectedSubspecs" : [
+    "Beam"
+  ],
+  "sources" : [
+
+  ],
+  "status" : "ok",
+  "swiftPackage" : {
+    "dependencies" : [
+
+    ],
+    "name" : "Beam",
+    "platforms" : {
+      "ios" : "15.0"
+    },
+    "product" : "Beam",
+    "productTargets" : [
+      "BeamWrapper"
+    ],
+    "swiftLanguageVersions" : [
+
+    ],
+    "targets" : [
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+          {
+            "target" : "Beam"
+          }
+        ],
+        "exportedModules" : [
+          "Beam"
+        ],
+        "kind" : "swift",
+        "linkerSettings" : [
+          {
+            "kind" : "linkedFramework",
+            "name" : "CoreBluetooth"
+          }
+        ],
+        "name" : "BeamWrapper",
+        "path" : "Sources/BeamWrapper",
+        "resources" : [
+          {
+            "path" : "PrivacyInfo.xcprivacy",
+            "rule" : "copy"
+          }
+        ],
+        "swiftSettings" : [
+
+        ]
+      },
+      {
+        "cSettings" : [
+
+        ],
+        "cxxSettings" : [
+
+        ],
+        "dependencies" : [
+
+        ],
+        "exportedModules" : [
+
+        ],
+        "kind" : "binary",
+        "linkerSettings" : [
+
+        ],
+        "name" : "Beam",
+        "path" : "Binaries/Beam.xcframework",
+        "resources" : [
+
+        ],
+        "swiftSettings" : [
+
+        ]
+      }
+    ]
+  }
+}
