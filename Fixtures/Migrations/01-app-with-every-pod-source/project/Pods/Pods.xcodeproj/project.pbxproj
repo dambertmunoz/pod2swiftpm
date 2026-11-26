@@ -1,0 +1,7 @@
+// A trimmed Pods project: pod2swiftpm only reads the deployment targets.
+		buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+		};
+		buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+		};

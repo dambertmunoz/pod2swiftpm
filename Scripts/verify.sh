@@ -11,6 +11,15 @@ for arg; do
     esac
 done
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+# The checks below copy the working tree; a fixture file that git ignores would pass here and
+# be missing on CI, so refuse that first.
+if command -v git >/dev/null 2>&1 && git -C "$root" rev-parse --git-dir >/dev/null 2>&1; then
+    ignored=$(git -C "$root" ls-files --others --ignored --exclude-standard -- Fixtures | grep -v '^Fixtures/Consumer/Staged/' || true)
+    if [ -n "$ignored" ]; then
+        printf 'These fixture files are ignored by git and would be missing on CI:\n%s\n' "$ignored" >&2
+        exit 1
+    fi
+fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/pod2swiftpm-check.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/Fixtures/Consumer"

@@ -1,4 +1,6 @@
 .build/
 .swiftpm/
 *.xcodeproj
+# The migration fixtures carry a trimmed Pods project: migrate reads its deployment targets.
+!Fixtures/Migrations/*/project/Pods/Pods.xcodeproj/
 Fixtures/Consumer/Staged/
